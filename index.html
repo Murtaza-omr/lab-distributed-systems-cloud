@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 74 — Distributed Systems &amp; Cloud Engineering Lab | مختبر هندسة الأنظمة الموزعة والسحابة — المطور مرتضى</title>
+<meta name="description" content="Interactive bilingual distributed systems and cloud engineering lab: latency, availability and SLO, replication quorum, consistent hashing, Raft consensus (educational), queueing, caching/CDN, Merkle trees, autoscaling cost, strict request-log CSV. Simplified models labelled, synthetic sample labelled.">
+<style>
+:root{--bg:#050b18;--card:rgba(13,27,48,.84);--line:rgba(56,189,248,.28);--txt:#e8f4ff;--mut:#9db8d2;--em:#34d399;--sky:#38bdf8;--vio:#a78bfa;--red:#ef4444;--amber:#fbbf24;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1100px 600px at 85% -5%,rgba(167,139,250,.22),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(52,211,153,.16),transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+#mzCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.45}
+#mzGlow{position:fixed;left:0;top:0;width:340px;height:340px;will-change:transform;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(circle,rgba(56,189,248,.20),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .4s}
+#mzGlow.shown{opacity:1}
+@media(pointer:coarse){#mzGlow{display:none}}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;z-index:60;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio))}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+nav{position:sticky;top:10px;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(8,18,36,.86);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:9px 13px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+nav .brand{font-weight:900;letter-spacing:.4px;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--txt);text-decoration:none;font-size:.86rem;padding:6px 10px;border-radius:999px;border:1px solid transparent;transition:.25s;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--line);background:rgba(56,189,248,.12);transform:translateY(-1px)}
+#langBtn{margin-inline-start:auto;cursor:pointer;border:1px solid var(--line);background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(56,189,248,.18));color:var(--txt);border-radius:999px;padding:6px 16px;font-weight:700;min-height:44px}
+.hero{position:relative;margin-top:16px;border-radius:24px;padding:2px;background:conic-gradient(from var(--mz-ang,0deg),var(--em),var(--sky),var(--vio),var(--em));animation:mzspin 9s linear infinite}
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mzspin{to{--mz-ang:360deg}}
+.hero-in{background:rgba(6,14,30,.93);border-radius:22px;padding:22px 22px 14px;overflow:hidden}
+.hero .kick{color:var(--em);font-weight:800;letter-spacing:1.2px;font-size:.8rem}
+h1{margin:6px 0 4px;font-size:clamp(1.5rem,4.6vw,2.65rem);line-height:1.25;background:linear-gradient(90deg,#a7f3d0,var(--sky),var(--vio),#a7f3d0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mzflow 7s linear infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.35))}
+@keyframes mzflow{to{background-position:220% 0}}
+.hero p{color:var(--mut);margin:6px 0;max-width:900px}
+#heroCanvas{width:100%;height:300px;display:block;margin-top:8px}
+section{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 10px 34px rgba(0,0,0,.35);scroll-margin-top:84px;position:relative;overflow:hidden}
+section::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:220% 100%;animation:mzflow 6s linear infinite}
+h2{margin:0 0 6px;font-size:1.28rem}h3{margin:14px 0 6px}
+.sub{color:var(--mut);margin:4px 0 12px}.small{font-size:.86rem;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.kpi{background:linear-gradient(160deg,rgba(16,34,60,.92),rgba(10,22,42,.92));border:1px solid var(--line);border-radius:16px;padding:13px;position:relative;overflow:hidden;animation:mzpulseGlow 3.4s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.1s}.kpi:nth-child(3n+1){animation-delay:.5s}
+@keyframes mzpulseGlow{0%,100%{box-shadow:0 0 0 rgba(56,189,248,0)}50%{box-shadow:0 0 10px rgba(56,189,248,.22)}}
+.kpi .kl{font-size:.8rem;color:var(--mut);min-height:2.4em}
+.kpi .kv{font-size:1.42rem;font-weight:900;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(90deg,#a7f3d0,var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr;text-align:start}
+.kpi .ku{font-size:.78rem;color:var(--mut)}
+.bar{height:7px;border-radius:99px;background:rgba(56,189,248,.14);margin-top:9px;overflow:hidden}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));transition:width .65s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:mzshine 2.6s linear infinite}
+@keyframes mzshine{to{background-position:-200% 0}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:11px;margin:12px 0}
+.f label{display:block;font-size:.82rem;color:var(--mut);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 11px;font:inherit;min-height:42px}
+.f textarea{min-height:120px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+.f.wide{grid-column:1/-1}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--sky);outline-offset:1px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}
+.res .row{background:rgba(5,13,28,.62);border:1px solid rgba(56,189,248,.16);border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.res .rl{color:var(--mut);font-size:.86rem}.res .rv{font-weight:800;direction:ltr;text-align:end;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+canvas.chart{width:100%;height:190px;display:block;margin-top:12px;background:rgba(5,13,28,.55);border:1px solid rgba(56,189,248,.16);border-radius:14px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:rgba(5,13,28,.7);border:1px dashed rgba(52,211,153,.4);border-radius:12px;padding:10px 13px;margin-top:12px;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+.limit{margin-top:10px;border-inline-start:4px solid var(--amber);background:rgba(251,191,36,.08);border-radius:10px;padding:9px 13px;font-size:.9rem}
+.btn{cursor:pointer;border:1px solid var(--line);color:var(--txt);background:linear-gradient(90deg,rgba(52,211,153,.24),rgba(56,189,248,.24),rgba(167,139,250,.24));background-size:220% 100%;border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px;position:relative;overflow:hidden;animation:mzflow 5s linear infinite}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.err{display:none;margin-top:12px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);border-radius:12px;padding:11px 14px;font-weight:700}
+.err.show{display:block}
+.warnbox{display:none;margin-top:12px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:12px;padding:11px 14px;font-weight:700}
+.warnbox.show{display:block}
+.tag{display:inline-block;border:1px solid rgba(251,191,36,.6);color:var(--amber);border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:800;margin-inline-start:8px;vertical-align:middle}
+.tag.ok{border-color:rgba(52,211,153,.6);color:var(--em)}
+#eventLog{max-height:190px;overflow:auto;background:rgba(5,13,28,.65);border:1px solid rgba(56,189,248,.16);border-radius:14px;padding:11px 15px;font-size:.88rem}
+#eventLog div{padding:3px 0;border-bottom:1px dashed rgba(56,189,248,.12)}
+#eventLog time{color:var(--sky);direction:ltr;display:inline-block;margin-inline-end:8px;font-family:ui-monospace,monospace;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+th,td{border-bottom:1px solid rgba(56,189,248,.15);padding:7px 9px;text-align:start}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;word-break:break-all}
+footer{margin-top:24px;text-align:center;color:var(--mut);padding:18px}
+footer a{color:var(--sky)}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;z-index:80;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 45%,#991b1b 100%);box-shadow:0 10px 28px rgba(239,68,68,.5);animation:mzbob 3s ease-in-out infinite}
+@keyframes mzbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:17px}#sabBtn .eye.r{right:17px}
+#sabBtn .pupil{position:absolute;left:3.5px;top:5px;width:6px;height:7px;background:#111827;border-radius:50%;transition:transform .12s}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:81;background:rgba(8,18,36,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}
+#sabPanel.open{display:flex;animation:mzpop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes mzpop{from{transform:translateY(14px) scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.sab-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:linear-gradient(90deg,rgba(239,68,68,.25),rgba(167,139,250,.2));font-weight:900}
+.sab-head button{background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:88%;padding:9px 13px;border-radius:15px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(56,189,248,.13);align-self:flex-start;border-end-start-radius:4px}
+.msg.user{background:linear-gradient(90deg,rgba(52,211,153,.3),rgba(56,189,248,.3));align-self:flex-end;border-end-end-radius:4px}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
+.quick button{cursor:pointer;border:1px solid var(--line);background:rgba(56,189,248,.1);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:.82rem;min-height:44px}
+.sab-in{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.sab-in input{flex:1;background:rgba(5,13,28,.9);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 15px;font:inherit;min-height:44px}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}section,nav{backdrop-filter:none;-webkit-backdrop-filter:none}.btn{min-height:44px}.f input{min-height:44px}footer a{display:inline-block;padding:10px 4px}#heroCanvas{height:278px}section{padding:15px}.kpi .kv{font-size:1.2rem}nav{gap:5px;padding:7px 9px}nav .brand{display:none}nav a{font-size:.8rem;padding:8px 10px;min-height:44px;display:inline-flex;align-items:center}#langBtn{min-height:44px;order:-1;flex:none}.fields{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.res{grid-template-columns:1fr}#sabPanel{bottom:92px}}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:100;background:#0b1e3a;color:var(--txt);border:1px solid var(--sky);border-radius:10px;padding:10px 16px;transition:top .2s}
+.skip:focus{top:12px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sabBtn .sab-label{position:absolute;left:0;right:0;bottom:5px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);line-height:1}
+#sabBtn .eye{top:17px}
+.bar>div.sat{background:linear-gradient(90deg,var(--amber),#f472b6)}
+.offscreen::before,.offscreen .kpi,.offscreen .btn,.offscreen .bar>div::after{animation-play-state:paused!important}
+.mod-icon{display:inline-flex;vertical-align:-4px;margin-inline-end:8px;color:var(--sky)}
+.mod-icon svg{width:22px;height:22px}
+.f input[aria-invalid="true"],.f textarea[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 2px rgba(239,68,68,.35)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#mzCanvas,#mzGlow{display:none}}
+</style>
+</head>
+<body data-mz-theme="network">
+<noscript><div style="padding:20px;font-family:system-ui">هذا المختبر يحتاج JavaScript للحسابات الحية — فعّله في متصفحك. / This lab needs JavaScript for its live calculations — please enable it in your browser. المطور مرتضى / Developer Mortada</div></noscript>
+<div id="mzScroll"></div><canvas id="mzCanvas" aria-hidden="true"></canvas><div id="mzGlow" aria-hidden="true"></div>
+<a class="skip" href="#dash" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<nav aria-label="LAB 74">
+<span class="brand">LAB 74 · MURTAZA LABS</span>
+<a href="#dash" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a href="#m1" data-ar="الزمن" data-en="Latency">الزمن</a>
+<a href="#m2" data-ar="التوفر" data-en="Availability">التوفر</a>
+<a href="#m3" data-ar="النسخ" data-en="Replication">النسخ</a>
+<a href="#m4" data-ar="التجزئة" data-en="Hashing">التجزئة</a>
+<a href="#m5" data-ar="الإجماع" data-en="Consensus">الإجماع</a>
+<a href="#m6" data-ar="الطوابير" data-en="Queueing">الطوابير</a>
+<a href="#m7" data-ar="التخزين المؤقت" data-en="Cache/CDN">التخزين المؤقت</a>
+<a href="#m8" data-ar="ميركل" data-en="Merkle">ميركل</a>
+<a href="#m9" data-ar="التوسع والكلفة" data-en="Scaling/Cost">التوسع والكلفة</a>
+<a href="#m10" data-ar="CSV" data-en="CSV">CSV</a>
+<a href="#model" data-ar="§ النموذج" data-en="§ Model">§ النموذج</a>
+<button id="langBtn" type="button">English</button>
+</nav>
+
+<header class="hero"><div class="hero-in">
+<div class="kick">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 74 · Developer: MURTAZA</div>
+<h1 data-ar="مختبر هندسة الأنظمة الموزعة والسحابة" data-en="Distributed Systems &amp; Cloud Engineering Lab">مختبر هندسة الأنظمة الموزعة والسحابة</h1>
+<p data-ar="عشرة أقسام تفاعلية بحسابات حية: زمن الانتقال والإنتاجية، التوفر وSLO وميزانية الأخطاء، النسخ والنصاب، التجزئة المتسقة، إجماع Raft التعليمي، موازنة الحمل والطوابير Erlang-C، التخزين المؤقت وCDN، شجرة ميركل SHA-256 حقيقية، التوسع التلقائي والكلفة بأسعار يدخلها المستخدم، وتحليل CSV صارم لسجل الطلبات — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنة الاصطناعية موسومة SYNTHETIC."
+data-en="Ten interactive modules with live calculations: latency &amp; throughput, availability/SLO/error budget, replication &amp; quorum, consistent hashing, educational Raft consensus, load balancing &amp; Erlang-C queueing, caching/CDN, a real SHA-256 Merkle tree, autoscaling &amp; cost from user-entered prices, and strict request-log CSV analysis — with a 14-KPI dashboard and Sabouna AI. Simplified/educational models are labelled; the synthetic sample is labelled SYNTHETIC.">عشرة أقسام تفاعلية بحسابات حية: زمن الانتقال والإنتاجية، التوفر وSLO وميزانية الأخطاء، النسخ والنصاب، التجزئة المتسقة، إجماع Raft التعليمي، موازنة الحمل والطوابير Erlang-C، التخزين المؤقت وCDN، شجرة ميركل SHA-256 حقيقية، التوسع التلقائي والكلفة بأسعار يدخلها المستخدم، وتحليل CSV صارم لسجل الطلبات — مع لوحة 14 مؤشراً محسوباً وصابونة AI. النماذج المبسّطة/التعليمية موسومة، والعيّنة الاصطناعية موسومة SYNTHETIC.</p>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="المطور مرتضى / Developer Mortada">المطور مرتضى / Developer Mortada</strong></p>
+<canvas id="heroCanvas" role="img" aria-label="مشهد متحرك: عقد موزعة وحزم بيانات تنتقل بينها" data-aria-ar="مشهد متحرك: عقد موزعة وحزم بيانات تنتقل بينها" data-aria-en="Animated scene: distributed nodes with data packets travelling between them"></canvas>
+</div></header>
+
+<section id="dash">
+<h2 data-ar="لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="Live dashboard — 14 computed KPIs">لوحة التحكم الحية — 14 مؤشراً محسوباً</h2>
+<p class="sub" data-ar="كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة وCSV. عدّل أي مدخل وستتحدث المؤشرات والأشرطة والرسوم فوراً. المدخلات غير الصالحة تعرض خطأً صريحاً والمؤشرات «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. أشرطة المؤشرات مقيّسة لحد أقصى معروض تحت كل مؤشر (مقياس الشريط حتى X) وتُوسم عند التشبع."
+data-en="Every KPI is computed live from the ten modules' inputs and the CSV. Edit any input and KPIs, bars and charts update immediately. Invalid inputs show an explicit error and KPIs display —, never NaN, and export is blocked with a reason. KPI bars are scaled to a cap shown under each KPI (bar scale to X) and marked when saturated.">كل مؤشر محسوب مباشرة من مدخلات الأقسام العشرة وCSV. عدّل أي مدخل وستتحدث المؤشرات والأشرطة والرسوم فوراً. المدخلات غير الصالحة تعرض خطأً صريحاً والمؤشرات «—» أبداً لا NaN، والتصدير يُمنع مع ذكر السبب. أشرطة المؤشرات مقيّسة لحد أقصى معروض تحت كل مؤشر وتُوسم عند التشبع.</p>
+<div class="kpis" id="kpiGrid"></div>
+<canvas class="chart" id="dashChart" role="img" aria-label="رسم أزمنة النظام" data-aria-ar="رسم أزمنة النظام بالملي ثانية" data-aria-en="System latency chart in milliseconds"></canvas>
+<div class="err" id="globalErr" role="alert"></div>
+<div class="warnbox" id="globalWarn" role="status"></div>
+<div class="btnrow">
+<button class="btn" id="exportCsv" type="button" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button class="btn" id="exportJson" type="button" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+<span class="small" id="exportStatus" role="status"></span>
+</div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div id="eventLog"></div><div id="eventLive" class="sr-only" aria-live="polite"></div>
+</section>
+
+<div id="modules"></div>
+
+<section id="model">
+<h2 data-ar="§ المعادلات والمراجع وحدود النموذج" data-en="§ Equations, references &amp; model limits">§ المعادلات والمراجع وحدود النموذج</h2>
+<div id="modelBody"></div>
+</section>
+
+<footer>
+<div><strong>المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 74</div>
+<div data-ar="التواصل:" data-en="Contact:">التواصل:</div>
+<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+<a href="tel:+17633422732">+17633422732</a> ·
+<a href="tel:+447576061496">+447576061496</a>
+<div class="small"><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> ·
+<a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="افتح صابونة AI" aria-expanded="false" aria-controls="sabPanel" data-aria-ar="افتح صابونة AI" data-aria-en="Open Sabouna AI">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span><span class="sab-label">صابونة AI</span>
+</button>
+<div id="sabPanel" role="dialog" aria-modal="true" aria-label="صابونة AI" data-aria-ar="صابونة AI" data-aria-en="Sabouna AI">
+<div class="sab-head"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button id="sabClose" type="button" aria-label="أغلق صابونة AI" data-aria-ar="أغلق صابونة AI" data-aria-en="Close Sabouna AI">×</button></div>
+<div id="sabMsgs" role="log" aria-live="polite"></div>
+<div class="quick" id="sabQuick"></div>
+<div class="sab-in">
+<input id="sabInput" type="text" autocomplete="off" maxlength="500">
+<button class="btn" id="sabSend" type="button" data-ar="إرسال" data-en="Send">إرسال</button>
+</div>
+</div>
+<script>
+"use strict";
+/*PURE-START*/
+/* LAB 74 pure logic: no DOM. Defaults + computeAll(values, csvText, csvSynthetic).
+   KPI order: 1 RTT ms, 2 BDP MB, 3 window throughput Mbps, 4 series availability %,
+   5 error budget min/30d, 6 burn rate x, 7 quorum overlap replicas,
+   8 hash imbalance max/mean, 9 Raft commit index, 10 Erlang-C wait prob %,
+   11 mean queue response ms, 12 cache effective latency ms,
+   13 instances needed, 14 CSV p95 latency ms. */
+var CSV_HEADER="timestamp,latency_ms,status,bytes";
+var SYNTHETIC_CSV=CSV_HEADER+"\n"+[
+"2026-12-31T10:00:00,42,200,1200","2026-12-31T10:05:00,55,200,2400",
+"2026-12-31T10:10:00,48,200,1800","2026-12-31T10:15:00,61,200,3200",
+"2026-12-31T10:20:00,73,200,4100","2026-12-31T10:25:00,58,200,2600",
+"2026-12-31T10:30:00,66,200,3500","2026-12-31T10:35:00,82,200,4800",
+"2026-12-31T10:40:00,95,200,5600","2026-12-31T10:45:00,71,200,3900",
+"2026-12-31T10:50:00,64,200,3300","2026-12-31T10:55:00,88,200,5200",
+"2026-12-31T11:00:00,120,200,7400","2026-12-31T11:05:00,104,200,6100",
+"2026-12-31T11:10:00,92,200,5400","2026-12-31T11:15:00,78,200,4300",
+"2026-12-31T11:20:00,69,200,3700","2026-12-31T11:25:00,57,200,2900",
+"2026-12-31T11:30:00,63,200,3400","2026-12-31T11:35:00,75,200,4400",
+"2026-12-31T11:40:00,210,500,9800","2026-12-31T11:45:00,132,200,7600",
+"2026-12-31T11:50:00,98,503,5800","2026-12-31T11:55:00,84,200,4700"
+].join("\n");
+var DEFAULTS={
+ distance_km:8000,bandwidth_mbps:1000,packet_bytes:1500,window_kib:1024,processing_ms:1,arrival_rps:5000,service_ms:20,
+ comp_avail_pct:99.9,series_n:3,parallel_n:2,kofn_n:5,kofn_k:3,mtbf_h:2000,mttr_h:2,slo_pct:99.95,observed_err_pct:0.2,
+ replicas_n:5,write_w:3,read_r:3,leader_ms:2,replica_ms:15,lag_s:2.5,write_mb_s:20,read_ms:5,
+ hash_nodes:6,vnodes:150,hash_keys:10000,
+ raft_nodes:5,raft_down:1,election_min_ms:150,election_max_ms:300,heartbeat_ms:50,
+ match1:120,match2:118,match3:115,match4:110,match5:90,
+ lambda_rps:800,mu_rps:250,servers_c:4,sim_requests:1000,
+ hit_pct:85,edge_ms:8,origin_ms:120,cache_req_rps:2000,object_kb:100,ttl_s:3600,cache_gb:50,working_set_gb:80,
+ leaves_text:"alpha\nbravo\ncharlie\ndelta\necho\nfoxtrot\ngolf\nhotel",leaf_index:1,
+ load_rps:12000,target_per_instance:1500,headroom_pct:25,current_instances:6,price_month:80,boot_s:90,scale_parallel:2
+};
+function fin(x){return typeof x==="number"&&isFinite(x);}
+function ceilEps(x){return Math.ceil(x-1e-9);} /* epsilon-safe ceil: 110/10=11 not 12 */
+function isInt(x){return fin(x)&&Math.floor(x)===x;}
+function hash32(str){ /* FNV-1a 32-bit + MurmurHash3 fmix32 avalanche (documented) */
+ var h=2166136261,i;
+ for(i=0;i<str.length;i++){h^=str.charCodeAt(i)&255;h=Math.imul(h,16777619);}
+ h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;
+ return h>>>0;
+}
+function erlangC(a,c){ /* exact Erlang-C, scaled recurrence (no factorial overflow) */
+ if(!fin(a)||!isInt(c)||c<1||c>200||!(a>0)||a>=c)return null; /* gated: never loop on invalid huge c */
+ var term=1,sum=1,k;
+ for(k=1;k<c;k++){term*=a/k;sum+=term;
+   if(term>1e100){term/=1e100;sum/=1e100;}}
+ term*=a/c; /* a^c/c! (scaled) */
+ var t=term*(c/(c-a));
+ return t/(sum+t);
+}
+function kOfNAvail(a,n,k){ /* exact P(at least k of n up), DP over counts */
+ if(!fin(a)||a<0||a>1||!isInt(n)||!isInt(k)||n<1||n>100||k<1||k>100||k>n)return null; /* gated before any loop */
+ var dp=[1],i,j;
+ for(i=0;i<n;i++){var nd=[];for(j=0;j<=i+1;j++)nd.push(0);
+   for(j=0;j<=i;j++){nd[j]+=dp[j]*(1-a);nd[j+1]+=dp[j]*a;}
+   dp=nd;}
+ var s=0;for(j=k;j<=n;j++)s+=dp[j];return s;
+}
+var _hashCache={_keys:[]};
+function hashDistribution(nodes,vnodes,keys){
+ var _ck=nodes+"|"+vnodes+"|"+keys;
+ if(_hashCache[_ck])return _hashCache[_ck];
+ var _res=hashDistributionRaw(nodes,vnodes,keys);
+ _hashCache[_ck]=_res;_hashCache._keys.push(_ck);
+ if(_hashCache._keys.length>8){delete _hashCache[_hashCache._keys.shift()];}
+ return _res;
+}
+function hashDistributionRaw(nodes,vnodes,keys){
+ var ring=[],j,v,i;
+ for(j=0;j<nodes;j++)for(v=0;v<vnodes;v++)ring.push([hash32("node-"+j+"#"+v),j]);
+ ring.sort(function(x,y){return x[0]-y[0]||x[1]-y[1];});
+ var counts=[];for(j=0;j<nodes;j++)counts.push(0);
+ var owners=new Array(keys);
+ for(i=0;i<keys;i++){
+   var h=hash32("key-"+i),lo=0,hi=ring.length-1,idx=ring.length;
+   while(lo<=hi){var mid=(lo+hi)>>1;
+     if(ring[mid][0]>=h){idx=mid;hi=mid-1;}else lo=mid+1;}
+   if(idx===ring.length)idx=0;
+   owners[i]=ring[idx][1];counts[owners[i]]++;
+ }
+ return {counts:counts,owners:owners};
+}
+var _lcCache={key:null,val:null};
+var DEC_RE=/^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/;
+var INT_RE=/^(0|[1-9][0-9]*)$/;
+var TS_RE=/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})?$/;
+function parseTimestamp(s){
+ var m=TS_RE.exec(s);if(!m)return null;
+ var y=+m[1],mo=+m[2],d=+m[3],hh=+m[4],mi=+m[5],ss=+m[6];
+ if(mo<1||mo>12||d<1||d>31||hh>23||mi>59||ss>59)return null;
+ var ms=m[7]?parseInt((m[7].slice(1)+"000").slice(0,3),10):0; /* fraction up to 6 digits, truncated to ms */
+ var dt=new Date(0);
+ dt.setUTCFullYear(y,mo-1,d); /* setUTCFullYear: years 0000-0099 stay literal, not 1900+ */
+ dt.setUTCHours(hh,mi,ss,ms);
+ var t=dt.getTime();
+ if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d||
+    dt.getUTCHours()!==hh||dt.getUTCMinutes()!==mi||dt.getUTCSeconds()!==ss)return null;
+ if(m[8]&&m[8]!=="Z"){
+   var oh=+m[8].slice(1,3),om=+m[8].slice(4,6);
+   if(oh>14||om>59||(oh===14&&om>0))return null;
+   var off=(oh*60+om)*60000;
+   t+=(m[8][0]==="+")?-off:off;
+ }
+ return t;
+}
+function percentileNearestRank(sorted,p){
+ if(!sorted.length)return null;
+ var idx=Math.ceil(p/100*sorted.length)-1;
+ if(idx<0)idx=0;if(idx>=sorted.length)idx=sorted.length-1;
+ return sorted[idx];
+}
+var _csvCache={text:null,result:null};
+function parseCsv(text){
+ if(_csvCache.text===text&&_csvCache.result)return _csvCache.result;
+ var _r=parseCsvRaw(text);_csvCache={text:text,result:_r};return _r;
+}
+function parseCsvRaw(text){
+ var out={fatal:null,rows:[],rejected:[],stats:null};
+ if(typeof text!=="string"||text.length===0){out.fatal="empty";return out;}
+ if(text.length>2000000){out.fatal="too_large";return out;}
+ var _nl=text.indexOf("\n");
+ var _first=(_nl<0?text:text.slice(0,_nl)).replace(/\r$/,"");
+ if(_first!==CSV_HEADER){out.fatal="header";return out;}
+ /* row-cap check BEFORE splitting a huge paste: count newlines, early-exit */
+ var _count=0,_pos=-1;
+ while((_pos=text.indexOf("\n",_pos+1))>=0){_count++;if(_count>10002){out.fatal="too_many";return out;}}
+ var lines=text.split(/\r\n|\n/);
+ if(lines.length&&lines[lines.length-1]==="")lines.pop();
+ if(!lines.length){out.fatal="empty";return out;}
+ if(lines.length-1>10000){out.fatal="too_many";return out;}
+ if(lines.length<2){out.fatal="no_rows";return out;}
+ for(var i=1;i<lines.length;i++){
+   var line=i+1,parts=lines[i].split(",");
+   if(parts.length!==4){out.rejected.push({line:line,reason:"fields"});continue;}
+   var t=parseTimestamp(parts[0]);
+   if(t===null){out.rejected.push({line:line,reason:"timestamp"});continue;}
+   var _lat=parseFloat(parts[1]);
+   if(!DEC_RE.test(parts[1])||!fin(_lat)||_lat<0||_lat>1e9||(_lat===0&&parts[1].charAt(0)==="-")){
+     out.rejected.push({line:line,reason:"latency"});continue;} /* finite, <=1e9 ms cap, -0 rejected */
+   if(!/^[0-9]{3}$/.test(parts[2])){out.rejected.push({line:line,reason:"status"});continue;}
+   var st=parseInt(parts[2],10);
+   if(st<100||st>599){out.rejected.push({line:line,reason:"status"});continue;}
+   if(!INT_RE.test(parts[3])||parts[3].length>16){out.rejected.push({line:line,reason:"bytes"});continue;}
+   var _bytes=parseInt(parts[3],10);
+   if(!fin(_bytes)||_bytes>9007199254740991){out.rejected.push({line:line,reason:"bytes"});continue;} /* <=2^53-1 */
+   out.rows.push({line:line,t:t,latency:_lat,status:st,bytes:_bytes});
+ }
+ if(out.rows.length){
+   var lats=out.rows.map(function(r){return r.latency;}).sort(function(a,b){return a-b;});
+   var n=out.rows.length,sumLat=0,sumBytes=0,errs=0,tmin=Infinity,tmax=-Infinity,j;
+   for(j=0;j<n;j++){var r=out.rows[j];sumLat+=r.latency;sumBytes+=r.bytes;
+     if(r.status>=500)errs++;if(r.t<tmin)tmin=r.t;if(r.t>tmax)tmax=r.t;}
+   var meanLat=sumLat/n,meanBytes=sumBytes/n;
+   var sxy=0,sxx=0,syy=0;
+   for(j=0;j<n;j++){var dx=out.rows[j].latency-meanLat,dy=out.rows[j].bytes-meanBytes;
+     sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+   var slope=(n>=2&&sxx>0)?sxy/sxx:null;
+   out.stats={
+     count:n,rejected:out.rejected.length,errors5xx:errs,errorRatePct:errs/n*100,
+     meanLatency:meanLat,p50:percentileNearestRank(lats,50),
+     p95:percentileNearestRank(lats,95),p99:percentileNearestRank(lats,99),
+     minLatency:lats[0],maxLatency:lats[n-1],
+     spanSec:(tmax-tmin)/1000,
+     throughputRps:(tmax>tmin)?n/((tmax-tmin)/1000):null,
+     totalBytes:sumBytes,meanBytes:meanBytes,
+     slope:slope,intercept:fin(slope)?meanBytes-slope*meanLat:null,
+     r2:(fin(slope)&&syy>0)?(sxy*sxy)/(sxx*syy):null
+   };
+   Object.keys(out.stats).forEach(function(k){
+     if(typeof out.stats[k]==="number"&&!isFinite(out.stats[k]))out.stats[k]=null;});
+ }
+ return out;
+}
+function computeAll(v,csvText,csvSynthetic){
+ var errors=[],warnings=[];
+ function need(cond,code){if(!cond&&errors.indexOf(code)<0)errors.push(code);return !!cond;}
+ function rng(x,lo,hi,code){return need(fin(x)&&x>=lo&&x<=hi,code);}
+ function irng(x,lo,hi,code){return need(isInt(x)&&x>=lo&&x<=hi,code);}
+ /* M1 latency & throughput */
+ rng(v.distance_km,0,100000,"1:distance_km");rng(v.bandwidth_mbps,0.001,1000000,"1:bandwidth_mbps");
+ rng(v.packet_bytes,1,10000000,"1:packet_bytes");rng(v.window_kib,1,1048576,"1:window_kib");
+ rng(v.processing_ms,0,100000,"1:processing_ms");rng(v.arrival_rps,0,10000000,"1:arrival_rps");
+ rng(v.service_ms,0,100000,"1:service_ms");
+ var m1={},C_FIBRE=2e8; /* labelled approx. light speed in fibre */
+ m1.propMs=v.distance_km*1000/C_FIBRE*1000;
+ m1.transMs=v.packet_bytes*8/(v.bandwidth_mbps*1e6)*1000;
+ m1.rttMs=2*m1.propMs+2*m1.transMs+v.processing_ms;
+ m1.bdpBits=v.bandwidth_mbps*1e6*(m1.rttMs/1000);
+ m1.bdpMB=m1.bdpBits/8/1e6;m1.bdpMiB=m1.bdpBits/8/1048576;
+ m1.windowBytes=v.window_kib*1024;
+ m1.windowBoundMbps=m1.rttMs>0?(m1.windowBytes*8/(m1.rttMs/1000))/1e6:null; /* window-only bound */
+ m1.maxThroughputMbps=(fin(m1.windowBoundMbps)&&fin(v.bandwidth_mbps)&&v.bandwidth_mbps>0)?
+   Math.min(v.bandwidth_mbps,m1.windowBoundMbps):null; /* capped at link bandwidth */
+ m1.linkCapApplied=fin(m1.windowBoundMbps)&&fin(v.bandwidth_mbps)&&m1.windowBoundMbps>v.bandwidth_mbps;
+ m1.windowUtilPct=(fin(m1.maxThroughputMbps)&&v.bandwidth_mbps>0)?
+   m1.maxThroughputMbps/v.bandwidth_mbps*100:null; /* consistent, no silent cap */
+ m1.responseMs=m1.rttMs+v.service_ms;
+ m1.concurrency=v.arrival_rps*(m1.responseMs/1000); /* Little's law L=lambda*W */
+ m1.packetsInFlight=m1.bdpBits/(v.packet_bytes*8);
+ /* M2 availability & SLO */
+ rng(v.comp_avail_pct,0,100,"2:comp_avail_pct");irng(v.series_n,1,100,"2:series_n");
+ irng(v.parallel_n,1,100,"2:parallel_n");irng(v.kofn_n,1,100,"2:kofn_n");
+ irng(v.kofn_k,1,100,"2:kofn_k");need(!isInt(v.kofn_n)||!isInt(v.kofn_k)||v.kofn_k<=v.kofn_n,"2:kofn_k");
+ rng(v.mtbf_h,0.001,1e7,"2:mtbf_h");rng(v.mttr_h,0,1e6,"2:mttr_h");
+ rng(v.slo_pct,0,99.9999,"2:slo_pct");rng(v.observed_err_pct,0,100,"2:observed_err_pct");
+ var m2={},a=v.comp_avail_pct/100;
+ m2.seriesPct=(isInt(v.series_n)&&v.series_n>=1&&v.series_n<=100&&a>=0&&a<=1)?Math.pow(a,v.series_n)*100:null;
+ m2.parallelPct=(isInt(v.parallel_n)&&v.parallel_n>=1&&v.parallel_n<=100&&a>=0&&a<=1)?(1-Math.pow(1-a,v.parallel_n))*100:null;
+ m2.kofnPct=(isInt(v.kofn_n)&&isInt(v.kofn_k)&&v.kofn_n>=1&&v.kofn_n<=100&&v.kofn_k>=1&&v.kofn_k<=100&&v.kofn_k<=v.kofn_n&&a>=0&&a<=1)?
+   kOfNAvail(a,v.kofn_n,v.kofn_k)*100:null;
+ m2.mtbfAvailPct=v.mtbf_h/(v.mtbf_h+v.mttr_h)*100;
+ m2.downtimeSeriesMin30d=fin(m2.seriesPct)?(1-m2.seriesPct/100)*43200:null;
+ m2.downtimeParallelMin30d=fin(m2.parallelPct)?(1-m2.parallelPct/100)*43200:null;
+ m2.downtimeKofnMin30d=fin(m2.kofnPct)?(1-m2.kofnPct/100)*43200:null;
+ m2.errorBudgetMin30d=(1-v.slo_pct/100)*43200;
+ m2.allowedErrPct=100-v.slo_pct;
+ m2.burnRate=m2.allowedErrPct>0?v.observed_err_pct/m2.allowedErrPct:null;
+ /* uniform-traffic / time-based assumption: burn is a rate ratio, so
+    projected 30d consumption = burn x 100% and exhaustion = 30/burn days */
+ m2.projectedConsumption30dPct=fin(m2.burnRate)?m2.burnRate*100:null;
+ m2.timeToExhaustionDays=(fin(m2.burnRate)&&m2.burnRate>0)?30/m2.burnRate:null;
+ m2.nines=v.slo_pct<100?-Math.log10(1-v.slo_pct/100):null;
+ if(fin(m2.burnRate)&&m2.burnRate>1)warnings.push("burn");
+ /* M3 replication & quorum */
+ irng(v.replicas_n,1,101,"3:replicas_n");irng(v.write_w,1,101,"3:write_w");
+ irng(v.read_r,1,101,"3:read_r");
+ need(!isInt(v.replicas_n)||!isInt(v.write_w)||v.write_w<=v.replicas_n,"3:write_w");
+ need(!isInt(v.replicas_n)||!isInt(v.read_r)||v.read_r<=v.replicas_n,"3:read_r");
+ rng(v.leader_ms,0,100000,"3:leader_ms");rng(v.replica_ms,0,100000,"3:replica_ms");
+ rng(v.lag_s,0,86400,"3:lag_s");rng(v.write_mb_s,0,100000,"3:write_mb_s");
+ rng(v.read_ms,0,100000,"3:read_ms");
+ var m3={};
+ m3.overlap=v.write_w+v.read_r-v.replicas_n;
+ m3.majority=Math.floor(v.replicas_n/2)+1;
+ m3.quorumOk=m3.overlap>0;m3.writeMajority=v.write_w>m3.majority-1&&v.write_w*2>v.replicas_n;
+ m3.syncCommitMs=v.leader_ms+(v.write_w>1?v.replica_ms:0); /* labelled simplified */
+ m3.asyncCommitMs=v.leader_ms; /* labelled simplified */
+ m3.dataAtRiskMB=v.lag_s*v.write_mb_s;
+ m3.stalenessMs=v.lag_s*1000+v.read_ms;
+ m3.quorumIntersectionOnly=m3.quorumOk; /* intersection only: no freshness/read-your-writes claim */
+ m3.rpoApproxLagS=v.lag_s; /* RPO approx lag (time); data-at-risk volume is separate */
+ if(isInt(v.replicas_n)&&!m3.quorumOk)warnings.push("quorum");
+ if(isInt(v.replicas_n)&&!m3.writeMajority)warnings.push("write_majority");
+ /* M4 consistent hashing */
+ irng(v.hash_nodes,1,32,"4:hash_nodes");irng(v.vnodes,1,300,"4:vnodes");
+ irng(v.hash_keys,1,20000,"4:hash_keys");
+ var m4={counts:[],countsPlus:[],imbalance:null,moved:null,movedPct:null,mean:null,max:null,min:null};
+ if(isInt(v.hash_nodes)&&v.hash_nodes>=1&&v.hash_nodes<=32&&isInt(v.vnodes)&&v.vnodes>=1&&v.vnodes<=300&&isInt(v.hash_keys)&&v.hash_keys>=1&&v.hash_keys<=20000){
+   var d1=hashDistribution(v.hash_nodes,v.vnodes,v.hash_keys);
+   var d2=hashDistribution(v.hash_nodes+1,v.vnodes,v.hash_keys);
+   m4.counts=d1.counts;m4.countsPlus=d2.counts;
+   m4.mean=v.hash_keys/v.hash_nodes;
+   m4.max=Math.max.apply(null,d1.counts);m4.min=Math.min.apply(null,d1.counts);
+   m4.imbalance=m4.mean>0?m4.max/m4.mean:null;
+   var moved=0;for(var hi=0;hi<v.hash_keys;hi++)if(d1.owners[hi]!==d2.owners[hi])moved++;
+   m4.moved=moved;m4.movedPct=moved/v.hash_keys*100;
+   m4.idealMovedPct=100/(v.hash_nodes+1);
+   if(fin(m4.imbalance)&&m4.imbalance>1.5)warnings.push("imbalance");
+ }
+ /* M5 Raft educational */
+ irng(v.raft_nodes,1,101,"5:raft_nodes");irng(v.raft_down,0,101,"5:raft_down");
+ need(!isInt(v.raft_nodes)||!isInt(v.raft_down)||v.raft_down<=v.raft_nodes,"5:raft_down");
+ rng(v.election_min_ms,1,100000,"5:election_min_ms");
+ rng(v.election_max_ms,1,100000,"5:election_max_ms");
+ need(!(fin(v.election_min_ms)&&fin(v.election_max_ms))||v.election_max_ms>=v.election_min_ms,"5:election_max_ms");
+ rng(v.heartbeat_ms,0.1,100000,"5:heartbeat_ms");
+ ["match1","match2","match3","match4","match5"].forEach(function(id){
+   irng(v[id],0,1000000000,"5:"+id);});
+ var m5={};
+ m5.majority=isInt(v.raft_nodes)?Math.floor(v.raft_nodes/2)+1:null;
+ m5.toleratedFailures=isInt(v.raft_nodes)?Math.floor((v.raft_nodes-1)/2):null;
+ m5.alive=v.raft_nodes-v.raft_down;
+ m5.canElect=fin(m5.majority)?m5.alive>=m5.majority:null;
+ m5.timeoutRatio=v.heartbeat_ms>0?v.election_min_ms/v.heartbeat_ms:null;
+ m5.electionRangeMs=v.election_max_ms-v.election_min_ms;
+ var matches=[v.match1,v.match2,v.match3,v.match4,v.match5]
+   .filter(function(x){return isInt(x)&&x>=0;}).sort(function(x,y){return y-x;});
+ /* Educational 5-node example: commit = majority-th largest matchIndex.
+    General rule stated for the entered 5 matchIndex values (majority 3). */
+ m5.commitIndex=matches.length>=3?matches[2]:null;
+ m5.exampleNodes=5;m5.exampleMajority=3;
+ if(v.heartbeat_ms>=v.election_min_ms)warnings.push("heartbeat");
+ if(m5.canElect===false)warnings.push("raft_down");
+ /* M6 load balancing & queueing */
+ rng(v.lambda_rps,0.001,1000000,"6:lambda_rps");rng(v.mu_rps,0.001,1000000,"6:mu_rps");
+ irng(v.servers_c,1,200,"6:servers_c");irng(v.sim_requests,1,10000,"6:sim_requests");
+ var m6={};
+ m6.offeredLoad=v.mu_rps>0?v.lambda_rps/v.mu_rps:null; /* Erlangs a=lambda/mu */
+ m6.rho=(fin(m6.offeredLoad)&&isInt(v.servers_c)&&v.servers_c>=1)?m6.offeredLoad/v.servers_c:null;
+ need(!(fin(m6.rho))||m6.rho<1,"6:saturated");
+ m6.waitProb=(fin(m6.offeredLoad)&&isInt(v.servers_c)&&v.servers_c>=1&&v.servers_c<=200&&
+   fin(v.lambda_rps)&&v.lambda_rps>=0.001&&v.lambda_rps<=1000000&&fin(v.mu_rps)&&v.mu_rps>=0.001&&v.mu_rps<=1000000)?
+   erlangC(m6.offeredLoad,v.servers_c):null;
+ m6.meanWaitMs=(fin(m6.waitProb)&&v.servers_c*v.mu_rps>v.lambda_rps)?
+   m6.waitProb/(v.servers_c*v.mu_rps-v.lambda_rps)*1000:null;
+ m6.serviceMs=v.mu_rps>0?1000/v.mu_rps:null;
+ m6.meanResponseMs=(fin(m6.meanWaitMs)&&fin(m6.serviceMs))?m6.meanWaitMs+m6.serviceMs:null;
+ m6.meanQueueLen=fin(m6.meanWaitMs)?v.lambda_rps*(m6.meanWaitMs/1000):null;
+ m6.meanInSystem=fin(m6.meanResponseMs)?v.lambda_rps*(m6.meanResponseMs/1000):null;
+ m6.mm1Rho=m6.offeredLoad;
+ m6.mm1WaitMs=(fin(m6.offeredLoad)&&m6.offeredLoad<1&&v.mu_rps>v.lambda_rps)?
+   (m6.offeredLoad/(v.mu_rps-v.lambda_rps))*1000:null;
+ m6.mm1ResponseMs=fin(m6.mm1WaitMs)?m6.mm1WaitMs+m6.serviceMs:null;
+ /* Round-robin vs least-connections on a deterministic labelled request set:
+    arrivals every 1000/lambda ms, service duration ((i*37)%9)+1 ms (synthetic). */
+ m6.rrCounts=[];m6.lcCounts=[];m6.lcMeanWaitMs=null;m6.lcMaxWaitMs=null;
+ if(isInt(v.servers_c)&&v.servers_c>=1&&v.servers_c<=200&&isInt(v.sim_requests)&&v.sim_requests>=1&&v.sim_requests<=10000&&fin(v.lambda_rps)&&v.lambda_rps>=0.001&&v.lambda_rps<=1000000){
+   var _lcKey=v.servers_c+"|"+v.sim_requests+"|"+v.lambda_rps;
+   if(_lcCache.key===_lcKey&&_lcCache.val){
+     m6.rrCounts=_lcCache.val.rrCounts.slice();m6.lcCounts=_lcCache.val.lcCounts.slice();
+     m6.lcMeanWaitMs=_lcCache.val.lcMeanWaitMs;m6.lcMaxWaitMs=_lcCache.val.lcMaxWaitMs;
+   }else{
+   var c=v.servers_c,free=[],j2;
+   for(j2=0;j2<c;j2++){m6.rrCounts.push(0);m6.lcCounts.push(0);free.push(0);}
+   var interval=1000/v.lambda_rps,waitSum=0,waitMax=0;
+   for(var ri=0;ri<v.sim_requests;ri++){
+     m6.rrCounts[ri%c]++;
+     var arr=ri*interval,dur=((ri*37)%9)+1,best=0;
+     for(j2=1;j2<c;j2++)if(free[j2]<free[best])best=j2;
+     var start=Math.max(arr,free[best]),w=start-arr;
+     waitSum+=w;if(w>waitMax)waitMax=w;
+     free[best]=start+dur;m6.lcCounts[best]++;
+   }
+   m6.lcMeanWaitMs=waitSum/v.sim_requests;m6.lcMaxWaitMs=waitMax;
+   _lcCache={key:_lcKey,val:{rrCounts:m6.rrCounts.slice(),lcCounts:m6.lcCounts.slice(),
+     lcMeanWaitMs:m6.lcMeanWaitMs,lcMaxWaitMs:m6.lcMaxWaitMs}};
+   }
+ }
+ if(fin(m6.rho)&&m6.rho>=0.9&&m6.rho<1)warnings.push("rho_high");
+ /* M7 caching & CDN */
+ rng(v.hit_pct,0,100,"7:hit_pct");rng(v.edge_ms,0,100000,"7:edge_ms");
+ rng(v.origin_ms,0,100000,"7:origin_ms");rng(v.cache_req_rps,0,10000000,"7:cache_req_rps");
+ rng(v.object_kb,0,1000000,"7:object_kb");rng(v.ttl_s,0,31536000,"7:ttl_s");
+ rng(v.cache_gb,0,1000000,"7:cache_gb");rng(v.working_set_gb,0.001,1000000,"7:working_set_gb");
+ var m7={},hit=v.hit_pct/100;
+ m7.effectiveMs=hit*v.edge_ms+(1-hit)*v.origin_ms;
+ m7.originRps=v.cache_req_rps*(1-hit);
+ m7.offloadPct=v.hit_pct;
+ m7.totalMbps=v.cache_req_rps*v.object_kb*8/1000; /* KB=1000 bytes here, documented */
+ m7.savedMbps=m7.totalMbps*hit;m7.originMbps=m7.totalMbps*(1-hit);
+ m7.speedup=m7.effectiveMs>0?v.origin_ms/m7.effectiveMs:null;
+ m7.maxStalenessS=v.ttl_s;m7.meanAgeS=v.ttl_s/2; /* uniform-age assumption, labelled */
+ m7.coveragePct=Math.min(100,v.cache_gb/v.working_set_gb*100);
+ m7.requestsPerTtl=v.cache_req_rps*v.ttl_s;
+ /* M8 Merkle (pure part only; SHA-256 root is async in UI) */
+ var leavesTooLarge=(typeof v.leaves_text==="string"&&v.leaves_text.length>262144);
+ var leaves=(typeof v.leaves_text==="string"&&!leavesTooLarge)?
+   v.leaves_text.split(/\r\n|\n/).map(function(s){return s.trim();})
+     .filter(function(s){return s.length>0;}):[]; /* 256k char cap checked before split */
+ need(!leavesTooLarge&&leaves.length>=1&&leaves.length<=1024,"8:leaves_text");
+ irng(v.leaf_index,1,1024,"8:leaf_index");
+ need(leaves.length===0||!isInt(v.leaf_index)||v.leaf_index<=leaves.length,"8:leaf_index");
+ var m8={leaves:leaves,leafCount:leaves.length};
+ m8.proofLen=leaves.length>1?Math.ceil(Math.log2(leaves.length)):0;
+ m8.internalHashes=0;
+ var lvl=leaves.length;
+ while(lvl>1){var pairs=Math.ceil(lvl/2);m8.internalHashes+=pairs;lvl=pairs;}
+ m8.treeNodes=leaves.length+m8.internalHashes;
+ /* M9 autoscaling & cost (prices are user inputs only) */
+ rng(v.load_rps,0,10000000,"9:load_rps");rng(v.target_per_instance,0.001,10000000,"9:target_per_instance");
+ rng(v.headroom_pct,0,1000,"9:headroom_pct");irng(v.current_instances,0,100000,"9:current_instances");
+ rng(v.price_month,0,1000000,"9:price_month");rng(v.boot_s,0,86400,"9:boot_s");
+ irng(v.scale_parallel,1,1000,"9:scale_parallel");
+ var m9={};
+ m9.requiredCapacity=v.load_rps*(1+v.headroom_pct/100);
+ m9.instancesNeeded=v.target_per_instance>0?ceilEps(m9.requiredCapacity/v.target_per_instance):null;
+ m9.capacity=fin(m9.instancesNeeded)?m9.instancesNeeded*v.target_per_instance:null;
+ m9.headroomRps=fin(m9.capacity)?m9.capacity-v.load_rps:null;
+ m9.utilisationPct=(fin(m9.capacity)&&m9.capacity>0)?v.load_rps/m9.capacity*100:null;
+ m9.toAdd=fin(m9.instancesNeeded)?Math.max(0,m9.instancesNeeded-v.current_instances):null;
+ m9.scaleOutS=(fin(m9.toAdd)&&isInt(v.scale_parallel)&&v.scale_parallel>=1)?
+   ceilEps(m9.toAdd/v.scale_parallel)*v.boot_s:null; /* simplified, labelled */
+ m9.monthlyCost=fin(m9.instancesNeeded)?m9.instancesNeeded*v.price_month:null;
+ m9.currentCost=v.current_instances*v.price_month;
+ m9.monthlyRequests=v.load_rps*30*24*3600; /* sustained-load assumption, labelled */
+ m9.costPerMillion=(fin(m9.monthlyCost)&&m9.monthlyRequests>0)?
+   m9.monthlyCost/(m9.monthlyRequests/1e6):null;
+ var bareNeeded=v.target_per_instance>0?ceilEps(v.load_rps/v.target_per_instance):null;
+ m9.headroomInstances=(fin(m9.instancesNeeded)&&fin(bareNeeded))?m9.instancesNeeded-bareNeeded:null;
+ m9.headroomCost=fin(m9.headroomInstances)?m9.headroomInstances*v.price_month:null;
+ /* M10 strict CSV */
+ var csv=parseCsv(csvText);
+ var m10={csv:csv,synthetic:!!csvSynthetic};
+ if(csv.fatal)errors.push("10:csv_"+csv.fatal);
+ else if(!csv.stats)errors.push("10:csv_no_valid");
+ /* Per-module invalidation: a module with any error shows — everywhere
+    (results, charts, Sabouna), never extrapolated nonsense. Warnings from
+    invalid modules are suppressed. Errors/warnings are deduped. */
+ var _warnModule={burn:2,quorum:3,write_majority:3,imbalance:4,heartbeat:5,raft_down:5,rho_high:6};
+ var _invalid={};
+ errors.forEach(function(e){_invalid[+e.split(":")[0]]=true;});
+ warnings=warnings.filter(function(w,i){
+   return warnings.indexOf(w)===i&&!_invalid[_warnModule[w]];});
+ [m1,m2,m3,m4,m5,m6,m7,m8,m9].forEach(function(mm,idx){
+   if(!_invalid[idx+1])return;
+   Object.keys(mm).forEach(function(k){
+     if(k==="leaves")return; /* internal, export blocked while invalid */
+     if(Array.isArray(mm[k]))mm[k]=[];
+     else if(typeof mm[k]==="number"||typeof mm[k]==="boolean")mm[k]=null;
+   });
+ });
+ if(_invalid[10]&&m10.csv)m10.csv.stats=null;
+ var kpis=[
+   m1.rttMs,m1.bdpMB,m1.maxThroughputMbps,m2.seriesPct,m2.errorBudgetMin30d,
+   m2.burnRate,m3.overlap,m4.imbalance,m5.commitIndex,
+   fin(m6.waitProb)?m6.waitProb*100:null,m6.meanResponseMs,m7.effectiveMs,
+   m9.instancesNeeded,csv.stats?csv.stats.p95:null
+ ];
+ kpis=kpis.map(function(x){return fin(x)?x:null;});
+ if(errors.length)kpis=kpis.map(function(){return null;});
+ return {errors:errors,warnings:warnings,m1:m1,m2:m2,m3:m3,m4:m4,m5:m5,m6:m6,
+   m7:m7,m8:m8,m9:m9,m10:m10,kpis:kpis};
+}
+/*PURE-END*/
+</script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var lang="ar";
+function T(ar,en){return lang==="ar"?ar:en;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function fmt(x,dec){
+ if(x===null||x===undefined||(typeof x==="number"&&!isFinite(x)))return "—";
+ if(typeof x==="string")return x;
+ if(x===0)x=0; /* normalise -0 */
+ var ax=Math.abs(x);
+ if(ax>0&&ax<Math.pow(10,-dec)/2){
+   /* tiny non-zero must not display as 0.00000 */
+   if(ax<1e-6)return x.toExponential(3);
+   dec=Math.min(12,Math.ceil(-Math.log10(ax))+2);
+ }
+ var out=x.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ /* near-100% availability must never round up to 100.0000% */
+ while(x<100&&x>99&&parseFloat(out.replace(/,/g,""))>=100&&dec<10){
+   dec++;out=x.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ }
+ if(parseFloat(out.replace(/,/g,""))===0&&out.charAt(0)==="-")out=out.slice(1);
+ return out;
+}
+function unitText(u){
+ if(lang!=="ar"||!u)return u||"";
+ var map={"replicas":"نسخة","currency":"عملة","keys":"مفتاح","hashes":"تجزئة",
+  "bytes":"بايت","req":"طلب","min":"دقيقة","req/s":"طلب/ث","bytes/ms":"بايت/مللي ثانية",
+  "km":"كم","h":"ساعة","s":"ثانية","ms":"مللي ثانية"};
+ return map[u]||u;
+}
+/* FIELDS: [id, ar, en, unit, type] type: n=number, ta=textarea */
+var FIELDS={
+1:[["distance_km","المسافة","Distance","km"],["bandwidth_mbps","عرض النطاق","Bandwidth","Mbps"],
+["packet_bytes","حجم الحزمة","Packet size","bytes"],["window_kib","نافذة الإرسال","Send window","KiB"],
+["processing_ms","زمن المعالجة","Processing time","ms"],["arrival_rps","معدل الوصول λ","Arrival rate λ","req/s"],
+["service_ms","زمن الخدمة","Service time","ms"]],
+2:[["comp_avail_pct","توفر المكوّن","Component availability","%"],["series_n","مكونات على التوالي","Series components",""],
+["parallel_n","مكونات على التوازي","Parallel components",""],["kofn_n","n في k-of-n","k-of-n: n",""],
+["kofn_k","k في k-of-n","k-of-n: k",""],["mtbf_h","MTBF","MTBF","h"],["mttr_h","MTTR","MTTR","h"],
+["slo_pct","هدف SLO","SLO target","%"],["observed_err_pct","نسبة الخطأ المرصودة","Observed error ratio","%"]],
+3:[["replicas_n","عدد النسخ N","Replicas N",""],["write_w","نصاب الكتابة W","Write quorum W",""],
+["read_r","نصاب القراءة R","Read quorum R",""],["leader_ms","زمن القائد","Leader time","ms"],
+["replica_ms","زمن النسخة","Replica time","ms"],["lag_s","تأخر النسخ","Replication lag","s"],
+["write_mb_s","معدل الكتابة","Write rate","MB/s"],["read_ms","زمن القراءة","Read time","ms"]],
+4:[["hash_nodes","عدد العقد","Nodes",""],["vnodes","عقد افتراضية لكل عقدة","Virtual nodes / node",""],
+["hash_keys","عدد المفاتيح (اصطناعية)","Keys (synthetic)",""]],
+5:[["raft_nodes","عقد Raft","Raft nodes",""],["raft_down","عقد متوقفة","Nodes down",""],
+["election_min_ms","مهلة انتخاب دنيا","Election timeout min","ms"],
+["election_max_ms","مهلة انتخاب قصوى","Election timeout max","ms"],
+["heartbeat_ms","فترة نبض القلب","Heartbeat interval","ms"],
+["match1","matchIndex عقدة 1","matchIndex node 1",""],["match2","matchIndex عقدة 2","matchIndex node 2",""],
+["match3","matchIndex عقدة 3","matchIndex node 3",""],["match4","matchIndex عقدة 4","matchIndex node 4",""],
+["match5","matchIndex عقدة 5","matchIndex node 5",""]],
+6:[["lambda_rps","معدل الوصول λ","Arrival rate λ","req/s"],["mu_rps","معدل خدمة الخادم μ","Service rate μ / server","req/s"],
+["servers_c","عدد الخوادم c","Servers c",""],["sim_requests","طلبات المقارنة (اصطناعية حتمية)","Comparison requests (deterministic synthetic)",""]],
+7:[["hit_pct","نسبة إصابة الكاش (مقاسة منك)","Cache hit ratio (your measured)","%"],
+["edge_ms","زمن الحافة","Edge latency","ms"],["origin_ms","زمن الأصل","Origin latency","ms"],
+["cache_req_rps","معدل الطلبات","Request rate","req/s"],["object_kb","حجم الكائن","Object size","KB"],
+["ttl_s","TTL","TTL","s"],["cache_gb","حجم الكاش","Cache size","GB"],
+["working_set_gb","مجموعة العمل","Working set","GB"]],
+8:[["leaves_text","أوراق ميركل (سطر لكل ورقة، مثال افتراضي)","Merkle leaves (one per line, example defaults)","","ta"],
+["leaf_index","رقم الورقة للبرهان (يبدأ من 1)","Leaf # for proof (1-based)",""]],
+9:[["load_rps","الحمل","Load","req/s"],["target_per_instance","هدف لكل نسخة","Target / instance","req/s"],
+["headroom_pct","هامش أمان","Headroom","%"],["current_instances","نسخ حالية","Current instances",""],
+["price_month","سعر النسخة شهرياً (مدخل منك)","Price / instance / month (your input)","currency"],
+["boot_s","زمن إقلاع النسخة","Instance boot time","s"],["scale_parallel","إقلاعات متوازية","Parallel boots",""]],
+10:[]
+};
+var MODULES=[
+{n:1,ar:"الزمن والإنتاجية",en:"Latency & throughput",
+ dar:"انتشار في الألياف بسرعة تقريبية موسومة c≈2×10⁸ m/s، زمن إرسال، BDP، قانون ليتل، وإنتاجية قصوى محدودة بالنافذة وعرض النطاق معاً.",
+ den:"Fibre propagation at labelled approx. c≈2×10⁸ m/s, transmission delay, BDP, Little's law, throughput limited by both window and link bandwidth.",
+ eq:"t_prop=d/(2e8) · RTT=2·t_prop+2·t_trans+t_proc · BDP=BW·RTT · L=λ·W · T=min(BW, Window/RTT)",
+ lar:"سرعة الألياف تقريبية موسومة؛ الإنتاجية القصوى = الأصغر من عرض النطاق وحد النافذة وحده (يُعرض منفصلاً)؛ لا طوابير ولا إعادة إرسال ولا ازدحام هنا.",
+ len:"Fibre speed is a labelled approximation; max throughput = min(link bandwidth, window-only bound, shown separately); no queueing, retransmission or congestion here."},
+{n:2,ar:"التوفر وSLO وميزانية الأخطاء",en:"Availability, SLO & error budget",
+ dar:"توفر توالٍ/توازٍ/k-of-n دقيق بافتراض استقلال المكونات، MTBF/MTTR، ميزانية أخطاء 30 يوماً ومعدل حرق مبسّط موسوم.",
+ den:"Exact series/parallel/k-of-n availability assuming independence, MTBF/MTTR, 30-day error budget and labelled simplified burn rate.",
+ eq:"A_series=aⁿ · A_parallel=1−(1−a)ᵐ · A_kofn=Σ C(n,j)aʲ(1−a)ⁿ⁻ʲ · budget=(1−SLO)·43200 min · burn=err_obs/err_allowed",
+ lar:"الاستقلال افتراض قوي؛ الأعطال المشتركة تكسره. الحرق مبسّط بافتراض حركة منتظمة/زمني: نسبة مرصودة على مسموحة بلا نوافذ، والاستهلاك المتوقع خلال 30 يوماً ووقت النفاد إسقاطان بهذا المعدل الثابت.",
+ len:"Independence is a strong assumption; correlated failures break it. Burn is simplified under a uniform-traffic/time-based assumption: observed/allowed ratio, no windows; projected 30-day consumption and time-to-exhaustion assume that rate stays constant."},
+{n:3,ar:"النسخ والنصاب",en:"Replication & quorum",
+ dar:"فحص W+R>N وأغلبية الكتابة، زمن التزام متزامن/غير متزامن بنموذج مبسّط موسوم، وحجم بيانات معرضة للخطر وRPO تقريبي بزمن التأخر.",
+ den:"W+R>N and write-majority checks, sync vs async commit latency (labelled simplified model), data-at-risk volume and approximate RPO as lag time.",
+ eq:"overlap=W+R−N · sync≈t_leader+t_replica (W>1) · async≈t_leader · at-risk=lag×write-rate",
+ lar:"زمن الالتزام نموذج مبسّط موسوم (نسخ متوازية بزمن متساوٍ)؛ النصاب وحده لا يضمن حداثة بلا ترتيب/طوابع زمنية.",
+ len:"Commit latency is a labelled simplified model (parallel equal replicas); quorum alone does not guarantee freshness without ordering/timestamps."},
+{n:4,ar:"التجزئة المتسقة",en:"Consistent hashing",
+ dar:"حلقة حتمية FNV-1a مع خلط fmix32 موثّق، عقد افتراضية، توزيع مفاتيح اصطناعية موسومة key-0..n، ومفاتيح تنتقل عند إضافة عقدة بإعادة عدّ حقيقية.",
+ den:"Deterministic FNV-1a ring with documented fmix32 avalanche, virtual nodes, labelled synthetic keys key-0..n, keys moved when adding a node by real recount.",
+ eq:"h=fmix32(FNV-1a(s)) · owner=successor(h(key)) · imbalance=max/mean · moved=recount(N→N+1)",
+ lar:"المفاتيح والعقد الافتراضية حتمية اصطناعية موسومة؛ التوزيع الحقيقي يعتمد على مفاتيحك ودالة تجزئة نظامك.",
+ len:"Keys and vnodes are deterministic synthetic, labelled; real distribution depends on your keys and your system's hash function."},
+{n:5,ar:"الإجماع — Raft تعليمي",en:"Consensus — Raft (educational)",
+ dar:"أغلبية، تحمّل أعطال 2f+1، نسبة نبض القلب لمهلة الانتخاب، وقاعدة مؤشر الالتزام من matchIndex لخمس عقد. تعليمي موسوم — ليس تنفيذ Raft.",
+ den:"Majority, 2f+1 fault tolerance, heartbeat vs election-timeout ratio, commit-index rule from 5-node matchIndex. Labelled educational — not a Raft implementation.",
+ eq:"majority=⌊n/2⌋+1 · tolerated f=⌊(n−1)/2⌋ · commit=majority-th largest matchIndex (5-node example)",
+ lar:"تعليمي موسوم: لا انتخاب فعلي ولا سجل ولا شبكة؛ مثال matchIndex لخمس عقد بأغلبية 3 مهما كان عدد عقد Raft المدخل.",
+ len:"Labelled educational: no real election, log or network; the matchIndex example is 5 nodes / majority 3 regardless of the Raft-nodes input."},
+{n:6,ar:"موازنة الحمل والطوابير",en:"Load balancing & queueing",
+ dar:"استغلال ρ، احتمال انتظار Erlang-C بالصيغة الدقيقة M/M/c، انتظار واستجابة متوسطة، ومقارنة round-robin مقابل least-connections على طلبات حتمية موسومة.",
+ den:"Utilisation ρ, exact Erlang-C wait probability M/M/c, mean wait/response, round-robin vs least-connections on labelled deterministic requests.",
+ eq:"ρ=λ/(cμ) · Erlang-C exact · Wq=Pw/(cμ−λ) · W=Wq+1/μ · Lq=λ·Wq",
+ lar:"M/M/c يفترض وصول بواسون وخدمة أسّية؛ ρ≥1 يعني طابوراً غير مستقر (خطأ صريح). طلبات المقارنة اصطناعية حتمية موسومة؛ least-connections هنا = الخادم الأبكر فراغاً/الأقل عملاً متبقياً في هذه المحاكاة الحتمية (تعادل بأدنى فهرس)، لا عدّ اتصالات حية.",
+ len:"M/M/c assumes Poisson arrivals and exponential service; ρ≥1 is an unstable queue (explicit error). Comparison requests are labelled deterministic synthetic; least-connections here = earliest-free / least remaining workload server in this deterministic simulation (ties by lowest index), not a live connection count."},
+{n:7,ar:"التخزين المؤقت وCDN",en:"Caching & CDN",
+ dar:"نسبة إصابة تدخلها أنت (مقاسة)، زمن فعّال، تخفيف عن الأصل، نطاق موفّر، وقدم TTL بافتراض عمر منتظم موسوم. لا نموذج تنبؤ بالإصابة.",
+ den:"Your entered (measured) hit ratio, effective latency, origin offload, bandwidth saved, TTL age under labelled uniform-age assumption. No hit-prediction model.",
+ eq:"t_eff=h·t_edge+(1−h)·t_origin · origin=λ(1−h) · saved=BW·h · mean age=TTL/2 (uniform, labelled)",
+ lar:"تغطية الكاش/مجموعة العمل سعة فقط وليست تنبؤاً بنسبة الإصابة؛ متوسط العمر بافتراض منتظم موسوم.",
+ len:"Cache/working-set coverage is capacity only, not a hit-ratio prediction; mean age uses a labelled uniform assumption."},
+{n:8,ar:"سلامة البيانات — شجرة ميركل",en:"Data integrity — Merkle tree",
+ dar:"SHA-256 حقيقي عبر crypto.subtle لأوراق تدخلها، جذر ميركل، طول برهان، وتحقق بإعادة حساب. الأوراق الافتراضية مثال موسوم.",
+ den:"Real SHA-256 via crypto.subtle for your leaf texts, Merkle root, proof length, verification by recomputation. Default leaves are a labelled example.",
+ eq:"leaf=SHA-256(text) · parent=SHA-256(left‖right) · odd last duplicated (labelled) · proof=⌈log₂n⌉",
+ lar:"تكرار العقدة الأخيرة عند العدد الفردي اتفاق موسوم وله غموض معروف: مجموعات أوراق مختلفة قد تعطي الجذر نفسه (ازدواج العقدة الأخيرة)، فالجذر وحده لا يثبت عدد الأوراق. الجذر يصبح قديماً عند تعديل الأوراق ويُمنع التصدير حتى إعادة الحساب.",
+ len:"Duplicating the odd last node is a labelled convention with a known ambiguity: different leaf sets can yield the same root (odd-node duplication), so the root alone does not prove the leaf count. The root goes stale when leaves change and export is blocked until recomputed."},
+{n:9,ar:"التوسع التلقائي والكلفة",en:"Autoscaling & cost",
+ dar:"نسخ لازمة مع هامش أمان، زمن توسّع مبسّط موسوم، كلفة شهرية ولكل مليون طلب من أسعار تدخلها أنت فقط — ليست أسعار مزوّد حقيقية.",
+ den:"Instances needed with headroom, labelled simplified scale-out time, monthly and per-million-request cost from your entered prices only — not real provider prices.",
+ eq:"instances=⌈load(1+headroom)/target⌉ · cost=instances×price · per-1M=cost/(load·2592000/1e6)",
+ lar:"الأسعار مدخلاتك فقط؛ الطلبات الشهرية بافتراض حمل مستمر موسوم؛ زمن التوسع مبسّط بدفعات إقلاع متوازية.",
+ len:"Prices are your inputs only; monthly requests assume sustained load (labelled); scale-out time is simplified parallel-boot batches."},
+{n:10,ar:"تحليل CSV صارم لسجل الطلبات",en:"Strict CSV request-log analysis",
+ dar:"الترويسة الدقيقة timestamp,latency_ms,status,bytes — التحليل تلقائي فور اللصق أو الكتابة أو الرفع. تحقق صارم، صفوف مرفوضة مع السبب، إحصاءات ونسب nearest-rank وانحدار. العيّنة الافتراضية اصطناعية موسومة SYNTHETIC وقابلة للاستعادة.",
+ den:"Exact header timestamp,latency_ms,status,bytes — analysis is automatic as you paste, type or upload. Strict validation, rejected rows with reasons, statistics, nearest-rank percentiles, regression. Default sample is labelled SYNTHETIC and restorable.",
+ eq:"p95=nearest-rank ⌈0.95n⌉ · error-rate=5xx/n · throughput=n/span · bytes≈a+b·latency (OLS, R²)",
+ lar:"لا تطبيع صامت: مسافات أو صيغ بديلة تُرفض. اختلاف الترويسة يرفض التحليل كله. حد 10,000 صف و2,000,000 حرف؛ زمن ≤1e9 ms وبايتات ≤2^53−1. الطابع بلا منطقة زمنية يُعامل UTC؛ كسور الثانية حتى 6 أرقام تُقطع إلى مللي ثانية.",
+ len:"No silent normalisation: spaces or alternate formats are rejected. Header mismatch refuses the whole analysis. Caps: 10,000 rows / 2,000,000 chars; latency ≤1e9 ms, bytes ≤2^53−1. Naive timestamps (no offset) are treated as UTC; fractional seconds up to 6 digits are truncated to milliseconds."}
+];
+var KPI_META=[
+["زمن الذهاب والعودة RTT","Round-trip time RTT","ms",2,200],
+["حاصل النطاق×الزمن BDP","Bandwidth-delay product","MB",3,50],
+["إنتاجية قصوى (نافذة/رابط)","Max throughput (window/link)","Mbps",1,1000],
+["توفر التوالي","Series availability","%",4,100],
+["ميزانية أخطاء 30 يوماً","Error budget / 30 days","min",2,432],
+["معدل حرق الميزانية","Error-budget burn rate","×",2,10],
+["تداخل النصاب W+R−N","Quorum overlap W+R−N","replicas",0,5],
+["عدم توازن التجزئة max/mean","Hash imbalance max/mean","×",3,2],
+["مؤشر التزام Raft","Raft commit index","",0,150],
+["احتمال انتظار Erlang-C","Erlang-C wait probability","%",2,100],
+["استجابة طابور متوسطة","Mean queue response","ms",3,50],
+["زمن كاش فعّال","Cache effective latency","ms",2,120],
+["نسخ لازمة للتوسع","Instances needed","",0,20],
+["زمن CSV عند p95","CSV latency p95","ms",1,250]
+];
+</script>
+<script>
+"use strict";
+var state={csvText:SYNTHETIC_CSV,csvSynthetic:true,computed:null,values:null,
+ merkle:{root:null,proof:null,proofLeafIndex:null,verified:null,stale:false,error:null,computing:false,verifying:false,leavesKey:null,statusCode:null},
+ csvStatusCode:null,
+ exportKey:null,events:[],wasInvalid:false};
+function logEvent(ar,en){
+ var d=new Date(),hh=String(d.getHours()).padStart(2,"0"),
+     mm=String(d.getMinutes()).padStart(2,"0"),ss=String(d.getSeconds()).padStart(2,"0");
+ state.events.unshift({t:hh+":"+mm+":"+ss,ar:ar,en:en});
+ if(state.events.length>40)state.events.pop();
+ renderEvents();
+ var live=$("eventLive");
+ if(live)live.textContent=(lang==="ar"?ar:en); /* announce only the new entry */
+}
+function renderEvents(){
+ var el=$("eventLog");if(!el)return;
+ el.innerHTML=state.events.map(function(e){
+   return "<div><time>"+e.t+"</time>"+esc(lang==="ar"?e.ar:e.en)+"</div>";}).join("");
+}
+function fieldLabel(m,id){
+ var f=(FIELDS[m]||[]).filter(function(x){return x[0]===id;})[0];
+ return f?(lang==="ar"?f[1]:f[2]):id;
+}
+function errorText(code){
+ var p=code.split(":"),m=+p[0],id=p.slice(1).join(":");
+ if(id==="saturated")return T("القسم 6: ρ≥1 — الطابور غير مستقر، متوسط الانتظار لا نهائي. خفّض λ أو زد الخوادم/μ.",
+   "Module 6: ρ≥1 — unstable queue, mean wait is unbounded. Lower λ or add servers/μ.");
+ if(m===10){
+   var map={
+    csv_header:T("القسم 10: الترويسة غير مطابقة — يجب أن تكون بالضبط timestamp,latency_ms,status,bytes. رُفض التحليل كله.",
+      "Module 10: header mismatch — must be exactly timestamp,latency_ms,status,bytes. Whole analysis refused."),
+    csv_empty:T("القسم 10: CSV فارغ.","Module 10: CSV is empty."),
+    csv_no_rows:T("القسم 10: لا صفوف بيانات بعد الترويسة.","Module 10: no data rows after the header."),
+    csv_no_valid:T("القسم 10: لا صفوف صالحة — كل الصفوف مرفوضة (انظر الأسباب).",
+      "Module 10: no valid rows — every row was rejected (see reasons)."),
+    csv_too_many:T("القسم 10: تجاوز حد 10,000 صف بيانات.","Module 10: exceeds the 10,000 data-row cap."),
+    csv_too_large:T("القسم 10: تجاوز حد 2,000,000 حرف.","Module 10: exceeds the 2,000,000-character cap.")};
+   return map[id]||code;
+ }
+ var mod=MODULES[m-1];
+ var RANGES={
+  distance_km:["0–100,000 km","0–100,000 km"],bandwidth_mbps:["0.001–1,000,000 Mbps","0.001–1,000,000 Mbps"],
+  packet_bytes:["1–10,000,000","1–10,000,000"],window_kib:["1–1,048,576 KiB","1–1,048,576 KiB"],
+  processing_ms:["0–100,000 ms","0–100,000 ms"],arrival_rps:["0–10,000,000","0–10,000,000"],
+  service_ms:["0–100,000 ms","0–100,000 ms"],comp_avail_pct:["0–100%","0–100%"],
+  series_n:["عدد صحيح 1–100","integer 1–100"],parallel_n:["عدد صحيح 1–100","integer 1–100"],
+  kofn_n:["عدد صحيح 1–100","integer 1–100"],kofn_k:["عدد صحيح 1–100 ولا يتجاوز n","integer 1–100, ≤ n"],
+  mtbf_h:["0.001–10,000,000 h","0.001–10,000,000 h"],mttr_h:["0–1,000,000 h","0–1,000,000 h"],
+  slo_pct:["0–99.9999%","0–99.9999%"],observed_err_pct:["0–100%","0–100%"],
+  replicas_n:["عدد صحيح 1–101","integer 1–101"],write_w:["عدد صحيح 1–101 ولا يتجاوز N","integer 1–101, ≤ N"],
+  read_r:["عدد صحيح 1–101 ولا يتجاوز N","integer 1–101, ≤ N"],
+  leader_ms:["0–100,000 ms","0–100,000 ms"],replica_ms:["0–100,000 ms","0–100,000 ms"],
+  lag_s:["0–86,400 s","0–86,400 s"],write_mb_s:["0–100,000 MB/s","0–100,000 MB/s"],read_ms:["0–100,000 ms","0–100,000 ms"],
+  hash_nodes:["عدد صحيح 1–32","integer 1–32"],vnodes:["عدد صحيح 1–300","integer 1–300"],
+  hash_keys:["عدد صحيح 1–20,000","integer 1–20,000"],raft_nodes:["عدد صحيح 1–101","integer 1–101"],
+  raft_down:["عدد صحيح 0–101 ولا يتجاوز العقد","integer 0–101, ≤ nodes"],
+  election_min_ms:["1–100,000 ms","1–100,000 ms"],election_max_ms:["1–100,000 ms ولا تقل عن الدنيا","1–100,000 ms, ≥ min"],
+  heartbeat_ms:["0.1–100,000 ms","0.1–100,000 ms"],
+  lambda_rps:["0.001–1,000,000","0.001–1,000,000"],mu_rps:["0.001–1,000,000","0.001–1,000,000"],
+  servers_c:["عدد صحيح 1–200","integer 1–200"],sim_requests:["عدد صحيح 1–10,000","integer 1–10,000"],
+  hit_pct:["0–100%","0–100%"],edge_ms:["0–100,000 ms","0–100,000 ms"],origin_ms:["0–100,000 ms","0–100,000 ms"],
+  cache_req_rps:["0–10,000,000","0–10,000,000"],object_kb:["0–1,000,000 KB","0–1,000,000 KB"],
+  ttl_s:["0–31,536,000 s","0–31,536,000 s"],cache_gb:["0–1,000,000 GB","0–1,000,000 GB"],
+  working_set_gb:["0.001–1,000,000 GB","0.001–1,000,000 GB"],
+  leaves_text:["1–1,024 ورقة، نص ≤262,144 حرفاً","1–1,024 leaves, text ≤262,144 chars"],
+  leaf_index:["عدد صحيح يبدأ من 1 ولا يتجاوز عدد الأوراق","1-based integer, ≤ leaf count"],
+  load_rps:["0–10,000,000","0–10,000,000"],target_per_instance:["0.001–10,000,000","0.001–10,000,000"],
+  headroom_pct:["0–1,000%","0–1,000%"],current_instances:["عدد صحيح 0–100,000","integer 0–100,000"],
+  price_month:["0–1,000,000","0–1,000,000"],boot_s:["0–86,400 s","0–86,400 s"],
+  scale_parallel:["عدد صحيح 1–1,000","integer 1–1,000"]};
+ if(id.indexOf("match")===0)RANGES[id]=["عدد صحيح 0–1,000,000,000","integer 0–1,000,000,000"];
+ var range=RANGES[id]?(lang==="ar"?RANGES[id][0]:RANGES[id][1]):null;
+ return T("القسم ","Module ")+m+" ("+(lang==="ar"?mod.ar:mod.en)+"): "+
+   fieldLabel(m,id)+T(" — قيمة غير صالحة أو خارج النطاق"," — invalid or out-of-range value")+
+   (range?T(" (المسموح: "," (allowed: ")+range+")":"")+".";
+}
+function warningText(code){
+ var map={
+  burn:T("⚠ معدل حرق ميزانية الأخطاء أكبر من 1 — الاستهلاك أسرع من المسموح (نموذج مبسّط).",
+    "⚠ Error-budget burn rate above 1 — consuming faster than allowed (simplified model)."),
+  quorum:T("⚠ W+R≤N — لا تداخل نصاب؛ القراءة قد لا ترى أحدث كتابة.",
+    "⚠ W+R≤N — no quorum overlap; reads may miss the latest write."),
+  write_majority:T("⚠ W ليست أغلبية — كتابات متزامنة قد تتعارض.",
+    "⚠ W is not a majority — concurrent writes may conflict."),
+  imbalance:T("⚠ عدم توازن التجزئة أكبر من 1.5× — زد العقد الافتراضية.",
+    "⚠ Hash imbalance above 1.5× — add virtual nodes."),
+  heartbeat:T("⚠ نبض القلب ≥ مهلة الانتخاب الدنيا — انتخابات زائفة محتملة.",
+    "⚠ Heartbeat ≥ minimum election timeout — spurious elections likely."),
+  raft_down:T("⚠ العقد الحية أقل من الأغلبية — لا انتخاب قائد ممكن.",
+    "⚠ Live nodes below majority — no leader election possible."),
+  rho_high:T("⚠ ρ≥0.9 — الطابور قريب من التشبع؛ الانتظار ينفجر مع أي زيادة.",
+    "⚠ ρ≥0.9 — queue near saturation; wait explodes with any increase.")};
+ return map[code]||code;
+}
+function resultsFor(n,c,v){
+ var m=c["m"+n];
+ function R(ar,en,val,unit,dec){return [ar,en,val,unit||"",dec===undefined?2:dec];}
+ if(n===1)return[
+  R("زمن انتشار باتجاه واحد","One-way propagation",m.propMs,"ms",3),
+  R("زمن إرسال الحزمة","Packet transmission",m.transMs,"ms",4),
+  R("RTT الكلي","Total RTT",m.rttMs,"ms",3),
+  R("BDP","BDP",m.bdpMB,"MB",3),R("BDP","BDP",m.bdpMiB,"MiB",3),
+  R("حزم قيد الطيران (BDP)","Packets in flight (BDP)",m.packetsInFlight,"",1),
+  R("إنتاجية قصوى (محدودة بالرابط)","Max throughput (link-capped)",m.maxThroughputMbps,"Mbps",2),
+  R("حد النافذة وحده (قبل حد الرابط)","Window-only bound (before link cap)",m.windowBoundMbps,"Mbps",2),
+  R("حد الرابط مطبّق؟","Link cap applied?",m.linkCapApplied===null||m.linkCapApplied===undefined?null:(m.linkCapApplied?T("نعم","YES"):T("لا","NO")),"",0),
+  R("استغلال النطاق","Bandwidth utilisation",m.windowUtilPct,"%",2),
+  R("زمن استجابة (RTT+خدمة)","Response (RTT+service)",m.responseMs,"ms",3),
+  R("تزامن ليتل L=λW","Little concurrency L=λW",m.concurrency,"req",2)];
+ if(n===2)return[
+  R("توفر التوالي","Series availability",m.seriesPct,"%",4),
+  R("توفر التوازي","Parallel availability",m.parallelPct,"%",4),
+  R("توفر k-of-n","k-of-n availability",m.kofnPct,"%",4),
+  R("توفر MTBF/MTTR","MTBF/MTTR availability",m.mtbfAvailPct,"%",4),
+  R("توقف التوالي /30 يوماً","Series downtime /30d",m.downtimeSeriesMin30d,"min",4),
+  R("توقف التوازي /30 يوماً","Parallel downtime /30d",m.downtimeParallelMin30d,"min",6),
+  R("توقف k-of-n /30 يوماً","k-of-n downtime /30d",m.downtimeKofnMin30d,"min",6),
+  R("ميزانية أخطاء /30 يوماً","Error budget /30d",m.errorBudgetMin30d,"min",2),
+  R("خطأ مسموح","Allowed error ratio",m.allowedErrPct,"%",4),
+  R("معدل الحرق (مبسّط موسوم)","Burn rate (labelled simplified)",m.burnRate,"×",3),
+  R("استهلاك متوقع خلال 30 يوماً بهذا المعدل (حركة منتظمة)","Projected consumption over 30d at this rate (uniform traffic)",m.projectedConsumption30dPct,"%",1),
+  R("وقت نفاد الميزانية بهذا المعدل","Time to budget exhaustion at this rate",m.timeToExhaustionDays,T("يوم","days"),3),
+  R("تسعات SLO","SLO nines",m.nines,"",3)];
+ if(n===3)return[
+  R("تداخل النصاب W+R−N","Quorum overlap W+R−N",m.overlap,"",0),
+  R("أغلبية","Majority",m.majority,"",0),
+  R("فحص W+R>N (تقاطع نصاب فقط)","W+R>N check (quorum intersection only)",m.quorumOk===null||m.quorumOk===undefined?null:(m.quorumOk?T("ناجح ✓","PASS ✓"):T("فاشل ✗","FAIL ✗")),"",0),
+  R("W أغلبية؟","W is majority?",m.writeMajority===null||m.writeMajority===undefined?null:(m.writeMajority?T("نعم ✓","YES ✓"):T("لا ✗","NO ✗")),"",0),
+  R("التزام متزامن (مبسّط موسوم)","Sync commit (labelled simplified)",m.syncCommitMs,"ms",2),
+  R("التزام غير متزامن (مبسّط موسوم)","Async commit (labelled simplified)",m.asyncCommitMs,"ms",2),
+  R("حجم بيانات معرضة للخطر","Data-at-risk volume",m.dataAtRiskMB,"MB",2),
+  R("RPO تقريبي (زمن التأخر)","RPO approx. lag (time)",m.rpoApproxLagS,"s",3),
+  R("نافذة قدم","Staleness window",m.stalenessMs,"ms",1)];
+ if(n===4)return[
+  R("متوسط مفاتيح/عقدة","Mean keys/node",m.mean,"",2),
+  R("أقصى عقدة","Max node",m.max,"keys",0),
+  R("أدنى عقدة","Min node",m.min,"keys",0),
+  R("عدم التوازن max/mean","Imbalance max/mean",m.imbalance,"×",4),
+  R("مفاتيح تنتقل عند +عقدة (عدّ حقيقي)","Keys moved on +1 node (real recount)",m.moved,"keys",0),
+  R("نسبة المنتقلة","Moved share",m.movedPct,"%",3),
+  R("المثالية 1/(N+1)","Ideal 1/(N+1)",m.idealMovedPct,"%",3),
+  R("توزيع العقد","Node distribution",m.counts.length?m.counts.join(" · "):null,"",0),
+  R("بعد إضافة عقدة","After adding a node",m.countsPlus.length?m.countsPlus.join(" · "):null,"",0)];
+ if(n===5)return[
+  R("أغلبية","Majority",m.majority,"",0),
+  R("أعطال محتملة f","Tolerated failures f",m.toleratedFailures,"",0),
+  R("عقد حية","Live nodes",m.alive,"",0),
+  R("انتخاب ممكن؟","Election possible?",m.canElect===null?null:(m.canElect?T("نعم ✓","YES ✓"):T("لا ✗","NO ✗")),"",0),
+  R("مهلة دنيا/نبض قلب","Election-min/heartbeat",m.timeoutRatio,"×",2),
+  R("مدى عشوائية المهلة","Timeout randomisation range",m.electionRangeMs,"ms",0),
+  R("مؤشر التزام (مثال 5 عقد)","Commit index (5-node example)",m.commitIndex,"",0)];
+ if(n===6)return[
+  R("حمل معروض a=λ/μ","Offered load a=λ/μ",m.offeredLoad,"Erlang",4),
+  R("استغلال ρ","Utilisation ρ",m.rho,"",4),
+  R("احتمال انتظار Erlang-C","Erlang-C wait probability",fin(m.waitProb)?m.waitProb*100:null,"%",3),
+  R("انتظار متوسط M/M/c","Mean wait M/M/c",m.meanWaitMs,"ms",3),
+  R("استجابة متوسطة M/M/c","Mean response M/M/c",m.meanResponseMs,"ms",3),
+  R("طول طابور متوسط Lq","Mean queue length Lq",m.meanQueueLen,"req",3),
+  R("في النظام L","In system L",m.meanInSystem,"req",3),
+  R("انتظار M/M/1 للمقارنة","M/M/1 wait (comparison)",m.mm1WaitMs,"ms",3),
+  R("استجابة M/M/1","M/M/1 response",m.mm1ResponseMs,"ms",3),
+  R("round-robin (حتمي موسوم)","Round-robin (labelled deterministic)",m.rrCounts.length?m.rrCounts.join(" · "):null,"req",0),
+  R("least-connections = أبكر فراغاً (حتمي موسوم)","Least-connections = earliest-free (labelled deterministic)",m.lcCounts.length?m.lcCounts.join(" · "):null,"req",0),
+  R("انتظار LC متوسط/أقصى","LC mean/max wait",
+    fin(m.lcMeanWaitMs)?fmt(m.lcMeanWaitMs,3)+" / "+fmt(m.lcMaxWaitMs,3):null,"ms",0)];
+ if(n===7)return[
+  R("زمن فعّال","Effective latency",m.effectiveMs,"ms",3),
+  R("طلبات تصل الأصل","Origin request rate",m.originRps,"req/s",2),
+  R("تخفيف عن الأصل","Origin offload",m.offloadPct,"%",2),
+  R("نطاق كلي","Total bandwidth",m.totalMbps,"Mbps",2),
+  R("نطاق موفّر بالكاش","Bandwidth saved",m.savedMbps,"Mbps",2),
+  R("نطاق الأصل","Origin bandwidth",m.originMbps,"Mbps",2),
+  R("تسريع مقابل الأصل","Speedup vs origin",m.speedup,"×",3),
+  R("قدم أقصى (TTL)","Max staleness (TTL)",m.maxStalenessS,"s",0),
+  R("متوسط عمر (منتظم موسوم)","Mean age (labelled uniform)",m.meanAgeS,"s",1),
+  R("تغطية سعة الكاش (ليست تنبؤ إصابة)","Cache capacity coverage (not hit prediction)",m.coveragePct,"%",2),
+  R("طلبات خلال TTL","Requests per TTL",m.requestsPerTtl,"",0)];
+ if(n===8)return[
+  R("عدد الأوراق","Leaf count",m.leafCount,"",0),
+  R("طول البرهان ⌈log₂n⌉","Proof length ⌈log₂n⌉",m.proofLen,"hashes",0),
+  R("تجزئات داخلية للبناء","Internal hashes to build",m.internalHashes,"",0),
+  R("عقد الشجرة الكلية","Total tree nodes",m.treeNodes,"",0)];
+ if(n===9)return[
+  R("سعة مطلوبة مع الهامش","Required capacity with headroom",m.requiredCapacity,"req/s",1),
+  R("نسخ لازمة","Instances needed",m.instancesNeeded,"",0),
+  R("سعة النسخ اللازمة","Capacity of needed instances",m.capacity,"req/s",0),
+  R("هامش فعلي","Actual headroom",m.headroomRps,"req/s",1),
+  R("استغلال عند الحمل","Utilisation at load",m.utilisationPct,"%",2),
+  R("نسخ تُضاف","Instances to add",m.toAdd,"",0),
+  R("زمن توسّع (مبسّط موسوم)","Scale-out time (labelled simplified)",m.scaleOutS,"s",0),
+  R("كلفة شهرية (سعرك)","Monthly cost (your price)",m.monthlyCost,"currency",2),
+  R("كلفة الحالية","Current monthly cost",m.currentCost,"currency",2),
+  R("طلبات شهرية (حمل مستمر موسوم)","Monthly requests (labelled sustained)",m.monthlyRequests,"",0),
+  R("كلفة لكل مليون طلب","Cost per million requests",m.costPerMillion,"currency",5),
+  R("نسخ الهامش وكلفتها","Headroom instances / cost",
+    fin(m.headroomInstances)?m.headroomInstances+" / "+fmt(m.headroomCost,2):null,"",0)];
+ var s=m.csv.stats;
+ if(!s)return[R("حالة CSV","CSV state",T("مرفوض/لا صفوف صالحة","Refused / no valid rows"),"",0)];
+ return[
+  R("صفوف صالحة","Valid rows",s.count,"",0),
+  R("صفوف مرفوضة","Rejected rows",s.rejected,"",0),
+  R("أخطاء 5xx","5xx errors",s.errors5xx,"",0),
+  R("نسبة الخطأ","Error rate",s.errorRatePct,"%",3),
+  R("زمن متوسط","Mean latency",s.meanLatency,"ms",3),
+  R("p50 (nearest-rank)","p50 (nearest-rank)",s.p50,"ms",2),
+  R("p95 (nearest-rank)","p95 (nearest-rank)",s.p95,"ms",2),
+  R("p99 (nearest-rank)","p99 (nearest-rank)",s.p99,"ms",2),
+  R("أدنى/أقصى زمن","Min/max latency",fmt(s.minLatency,2)+" / "+fmt(s.maxLatency,2),"ms",0),
+  R("مدى زمني","Timespan",s.spanSec,"s",1),
+  R("إنتاجية على المدى","Throughput over span",s.throughputRps,"req/s",6),
+  R("بايتات كلية","Total bytes",s.totalBytes,"bytes",0),
+  R("متوسط بايتات","Mean bytes",s.meanBytes,"bytes",2),
+  R("انحدار بايتات~زمن: ميل","Regression bytes~latency slope",s.slope,"bytes/ms",4),
+  R("انحدار: تقاطع","Regression intercept",s.intercept,"bytes",3),
+  R("انحدار R²","Regression R²",s.r2,"",5)];
+}
+function chartData(n,c){
+ var m=c["m"+n],data;
+ if(n===1)data={labels:[T("انتشار×2","prop×2"),T("إرسال×2","trans×2"),T("معالجة","processing"),"RTT"],values:[fin(m.propMs)?2*m.propMs:null,fin(m.transMs)?2*m.transMs:null,state.values.processing_ms,m.rttMs],unit:"ms"};
+ else if(n===2)data={labels:[T("توالٍ","series"),T("توازٍ","parallel"),"k-of-n","MTBF"],values:[m.seriesPct,m.parallelPct,m.kofnPct,m.mtbfAvailPct],unit:"%",min:99};
+ else if(n===3)data={labels:[T("متزامن","sync"),T("غير متزامن","async"),T("قدم","staleness")],values:[m.syncCommitMs,m.asyncCommitMs,m.stalenessMs],unit:"ms"};
+ else if(n===4)data={labels:m.counts.map(function(_,i){return T("عقدة-","node-")+i;}),
+   values:m.counts.slice(),unit:"keys",mean:m.mean,
+   note:T("التوزيع الحالي (قبل إضافة عقدة)","Current distribution (before +1 node)")};
+ else if(n===5)data={labels:["m1","m2","m3","m4","m5",T("التزام","commit")],
+   values:[state.values.match1,state.values.match2,state.values.match3,state.values.match4,state.values.match5,m.commitIndex],unit:""};
+ else if(n===6)data={labels:m.lcCounts.map(function(_,i){return T("خادم-","srv-")+i;}),
+   values:m.lcCounts.slice(),unit:"req",
+   note:T("أعداد least-connections (أبكر فراغاً)","Least-connections (earliest-free) counts")};
+ else if(n===7)data={labels:[T("حافة","edge"),T("فعّال","effective"),T("أصل","origin")],values:[state.values.edge_ms,m.effectiveMs,state.values.origin_ms],unit:"ms"};
+ else if(n===8)data={labels:[T("أوراق","leaves"),T("داخلية","internal"),T("برهان","proof")],values:[m.leafCount,m.internalHashes,m.proofLen],unit:""};
+ else if(n===9)data={labels:[T("حالية","current"),T("لازمة","needed")],values:[state.values.current_instances,m.instancesNeeded],unit:""};
+ else{
+   var s=m.csv.stats;
+   if(!s)data={labels:["CSV"],values:[null],unit:"ms"};
+   else data={labels:[T("متوسط","mean"),"p50","p95","p99",T("أقصى","max")],values:[s.meanLatency,s.p50,s.p95,s.p99,s.maxLatency],unit:"ms"};
+ }
+ var invalid=c.errors.some(function(e){return e.indexOf(n+":")===0;});
+ if(invalid){
+   if(!data.labels.length)data.labels=[T("غير صالح","invalid")];
+   data.values=data.labels.map(function(){return null;});
+   data.mean=null;data.note=T("مدخلات غير صالحة — لا رسم","Invalid inputs — no chart");
+ }
+ return data;
+}
+var _chartSizeCache=(typeof WeakMap!=="undefined")?new WeakMap():null;
+function drawChart(canvas,data){
+ if(!canvas)return;
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var cached=_chartSizeCache?_chartSizeCache.get(canvas):null;
+ var w=cached?cached.w:(canvas.clientWidth||600),h=cached?cached.h:(canvas.clientHeight||190);
+ if(!cached&&_chartSizeCache)_chartSizeCache.set(canvas,{w:w,h:h});
+ if(canvas.width!==Math.round(w*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ var vals=data.values.filter(function(x){return fin(x);});
+ ctx.fillStyle="#9db8d2";ctx.font="11px system-ui";ctx.textAlign="start";
+ ctx.fillText(unitText(data.unit||""),6,16);
+ if(data.note){ctx.textAlign="end";ctx.fillText(data.note,w-6,16);ctx.textAlign="start";}
+ if(!vals.length){ctx.fillStyle="#9db8d2";ctx.font="14px system-ui";
+   ctx.fillText("—",16,40);return;}
+ var max=Math.max.apply(null,vals),min=(data.min!==undefined)?data.min:Math.min(0,Math.min.apply(null,vals));
+ if(max<=min)max=min+1;
+ var pad=44,bw=(w-pad*2)/data.values.length;
+ var cols=["#34d399","#38bdf8","#a78bfa","#fbbf24","#f472b6","#2dd4bf"];
+ var plotH=h-84,baseY=h-28;
+ /* axis ticks min/mid/max + disclosed truncated-axis start */
+ ctx.font="10px system-ui";ctx.fillStyle="#9db8d2";ctx.textAlign="end";
+ [min,(min+max)/2,max].forEach(function(tv){
+   var ty=baseY-((tv-min)/(max-min))*plotH;
+   ctx.fillText(fmt(tv,Number.isInteger(tv)?0:2),pad-5,ty+3);
+   ctx.strokeStyle="rgba(56,189,248,.12)";ctx.beginPath();
+   ctx.moveTo(pad,ty);ctx.lineTo(w-pad,ty);ctx.stroke();
+ });
+ ctx.textAlign="start";
+ if(min>0)ctx.fillText(T("المحور يبدأ من ","Axis starts at ")+fmt(min,0)+(data.unit||""),pad,28);
+ ctx.strokeStyle="rgba(56,189,248,.25)";ctx.beginPath();
+ ctx.moveTo(pad,baseY);ctx.lineTo(w-pad,baseY);ctx.stroke();
+ var labelStep=Math.max(1,Math.ceil(data.values.length/12));
+ data.values.forEach(function(val,i){
+   var x=pad+i*bw+bw*0.18,width=Math.max(2,bw*0.64);
+   if(!fin(val)){ctx.fillStyle="#9db8d2";ctx.font="12px system-ui";ctx.textAlign="center";
+     ctx.fillText("—",x+width/2,baseY-6);ctx.textAlign="start";return;}
+   var frac=Math.max(0,Math.min(1,(val-min)/(max-min))),bh=frac*plotH;
+   var g=ctx.createLinearGradient(0,baseY-bh,0,baseY);
+   g.addColorStop(0,val<0?"#ef4444":cols[i%cols.length]);g.addColorStop(1,"rgba(56,189,248,.25)");
+   ctx.fillStyle=g;
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x,baseY-Math.max(bh,2),width,Math.max(bh,2),5);
+   else ctx.rect(x,baseY-Math.max(bh,2),width,Math.max(bh,2));
+   ctx.fill();
+   if(i%labelStep===0){
+     ctx.fillStyle="#e8f4ff";ctx.font="bold 11px system-ui";ctx.textAlign="center";
+     ctx.fillText(fmt(val,Number.isInteger(val)?0:(Math.abs(val)>=100?1:2)),x+width/2,baseY-6-bh);
+     ctx.fillStyle="#9db8d2";ctx.font="11px system-ui";
+     ctx.fillText(data.labels[i]||"",x+width/2,h-12);
+     ctx.textAlign="start";
+   }
+ });
+ if(fin(data.mean)&&data.mean>=min&&data.mean<=max){
+   var my=baseY-((data.mean-min)/(max-min))*plotH;
+   ctx.strokeStyle="#fbbf24";ctx.setLineDash([6,4]);ctx.beginPath();
+   ctx.moveTo(pad,my);ctx.lineTo(w-pad,my);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle="#fbbf24";ctx.font="11px system-ui";
+   ctx.fillText(T("المتوسط ","mean ")+fmt(data.mean,1),pad+4,my-5);
+ }
+}
+</script>
+<script>
+"use strict";
+function savedValues(){
+ var out={};
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);if(el)out[f[0]]=el.value;});
+ return out;
+}
+function renderModules(preserve){
+ var host=$("modules");host.innerHTML="";
+ MODULES.forEach(function(mod){
+   var sec=document.createElement("section");sec.id="m"+mod.n;
+   var fields=(FIELDS[mod.n]||[]).map(function(f){
+     var val=preserve&&preserve[f[0]]!==undefined?preserve[f[0]]:DEFAULTS[f[0]];
+     var label=(lang==="ar"?f[1]:f[2])+(f[3]?" ("+unitText(f[3])+")":"");
+     if(f[4]==="ta")return '<div class="f wide"><label for="in_'+f[0]+'">'+esc(label)+
+       '</label><textarea id="in_'+f[0]+'" rows="6" dir="auto" aria-describedby="err'+mod.n+'">'+esc(val)+"</textarea></div>";
+     return '<div class="f"><label for="in_'+f[0]+'">'+esc(label)+
+       '</label><input id="in_'+f[0]+'" type="text" inputmode="decimal" aria-describedby="err'+mod.n+'" value="'+esc(val)+'"></div>';
+   }).join("");
+   var extra="";
+   if(mod.n===8)extra='<div class="btnrow">'+
+     '<button class="btn" id="merkleCompute" type="button">'+T("احسب جذر ميركل SHA-256","Compute Merkle root (SHA-256)")+"</button>"+
+     '<button class="btn" id="merkleVerify" type="button">'+T("تحقق من برهان الورقة","Verify leaf proof")+"</button>"+
+     '<span class="small" id="merkleStatus" role="status"></span></div>'+
+     '<div id="merkleOut" class="small" style="margin-top:10px"></div>';
+   if(mod.n===10)extra='<div class="f wide"><label for="csvText">'+
+     T("بيانات CSV (الترويسة الدقيقة timestamp,latency_ms,status,bytes)",
+       "CSV data (exact header timestamp,latency_ms,status,bytes)")+
+     '</label><textarea id="csvText" rows="9" spellcheck="false"></textarea></div>'+
+     '<div class="btnrow"><button class="btn" id="csvUploadBtn" type="button">'+
+     T("رفع ملف CSV","Upload CSV file")+'</button>'+
+     '<input id="csvFile" type="file" accept=".csv,text/csv,text/plain" style="display:none" tabindex="-1" aria-hidden="true">'+
+     '<button class="btn" id="csvRestore" type="button">'+
+     T("استعادة العيّنة الاصطناعية","Restore SYNTHETIC sample")+"</button>"+
+     '<span id="csvTag"></span></div><div class="small" id="csvStatus" role="status"></div><div id="csvRejected"></div>';
+   var _icon='<span class="mod-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11 16.8 7M7.2 13l9.6 4M19 8.4v7.2"/></svg></span>';
+   sec.innerHTML="<h2>"+_icon+mod.n+". "+esc(lang==="ar"?mod.ar:mod.en)+
+     (mod.n===10?'<span class="tag" id="csvTagTitle">SYNTHETIC</span>':"")+"</h2>"+
+     '<p class="sub">'+esc(lang==="ar"?mod.dar:mod.den)+"</p>"+
+     '<div class="fields">'+fields+"</div>"+extra+
+     '<div class="err" id="err'+mod.n+'" role="alert"></div>'+
+     '<div class="warnbox" id="warn'+mod.n+'" role="status"></div>'+
+     '<div class="res" id="res'+mod.n+'"></div>'+
+     '<canvas class="chart" id="chart'+mod.n+'" role="img" aria-label="'+
+       esc(lang==="ar"?mod.ar:mod.en)+'"></canvas>'+
+     '<div class="eq">'+esc(mod.eq)+"</div>"+
+     '<div class="limit"><strong>'+T("حدود النموذج: ","Model limits: ")+"</strong>"+
+       esc(lang==="ar"?mod.lar:mod.len)+"</div>";
+   host.appendChild(sec);
+ });
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);
+   if(el)el.addEventListener("input",function(){
+     state.exportKey=null; /* any input change clears export success */
+     if(f[0]==="leaf_index"&&state.merkle.proof&&
+        parseInt(el.value,10)!==state.merkle.proofLeafIndex){
+       state.merkle.proof=null;state.merkle.proofLeafIndex=null;
+       state.merkle.verified=null;state.merkle.statusCode="proof_cleared";
+     }
+     update();
+   });
+ });
+ var ct=$("csvText");
+ if(ct){ct.value=state.csvText;
+   ct.addEventListener("input",function(){
+     state.csvText=ct.value;
+     state.csvSynthetic=(ct.value===SYNTHETIC_CSV);
+     state.exportKey=null;state.csvStatusCode=null;
+     update();
+   });}
+ var cf=$("csvFile");
+ var cub=$("csvUploadBtn");
+ if(cub&&cf)cub.addEventListener("click",function(){cf.click();});
+ if(cf)cf.addEventListener("change",function(){
+   var file=cf.files&&cf.files[0];
+   cf.value=""; /* same-file re-upload must fire change again */
+   if(!file)return;
+   state.exportKey=null;
+   if(file.size>2000000*4){
+     state.csvStatusCode="too_large_file";
+     logEvent("ملف CSV كبير جداً — رُفض قبل القراءة.",
+       "CSV file too large — refused before reading.");
+     renderCsvStatus();renderExportStatus();return;}
+   var reader=new FileReader();
+   reader.onload=function(){
+     state.csvText=String(reader.result||"");
+     state.csvSynthetic=(state.csvText===SYNTHETIC_CSV);
+     state.csvStatusCode="loaded";
+     if($("csvText"))$("csvText").value=state.csvText;
+     logEvent("حُمّل ملف CSV من المستخدم وحُلّل بصرامة.",
+       "User CSV file loaded and strictly analysed.");
+     update();
+   };
+   reader.onerror=function(){
+     state.csvStatusCode="read_error";
+     logEvent("فشلت قراءة ملف CSV.","CSV file could not be read.");
+     renderCsvStatus();renderExportStatus();
+   };
+   reader.readAsText(file);
+ });
+ var cr=$("csvRestore");
+ if(cr)cr.addEventListener("click",function(){
+   state.csvText=SYNTHETIC_CSV;state.csvSynthetic=true;
+   state.exportKey=null;state.csvStatusCode=null;
+   if($("csvFile"))$("csvFile").value="";
+   if($("csvText"))$("csvText").value=SYNTHETIC_CSV;
+   logEvent("استُعيدت عيّنة CSV الاصطناعية الموسومة SYNTHETIC.",
+     "Labelled SYNTHETIC CSV sample restored.");
+   update();
+ });
+ var mc=$("merkleCompute");if(mc)mc.addEventListener("click",computeMerkle);
+ var mv=$("merkleVerify");if(mv)mv.addEventListener("click",verifyMerkle);
+ renderMerkle();
+}
+function renderCsvStatus(){
+ var el=$("csvStatus");if(!el)return;
+ var map={
+  too_large_file:T("ملف CSV كبير جداً — رُفض قبل القراءة (الحد 2,000,000 حرف بعد فك الترميز).",
+    "CSV file too large — refused before reading (2,000,000-char cap after decoding)."),
+  read_error:T("فشلت قراءة ملف CSV — جرّب ملفاً آخر أو الصق النص.",
+    "CSV file could not be read — try another file or paste the text."),
+  loaded:T("حُمّل الملف وحُلّل تلقائياً.","File loaded and analysed automatically.")};
+ el.textContent=state.csvStatusCode?(map[state.csvStatusCode]||""):"";
+}
+function currentLeavesKey(){
+ return state.computed?state.computed.m8.leaves.join("\n"):null;
+}
+function readValues(){
+ var v={};
+ for(var m=1;m<=10;m++)(FIELDS[m]||[]).forEach(function(f){
+   var el=$("in_"+f[0]);
+   if(!el){v[f[0]]=DEFAULTS[f[0]];return;}
+   if(f[4]==="ta"){v[f[0]]=el.value;return;}
+   var raw=el.value;
+   v[f[0]]=DEC_RE.test(raw)?parseFloat(raw):NaN;
+ });
+ return v;
+}
+function setChartAria(canvas,title,data){
+ if(!canvas)return;
+ var parts=data.labels.map(function(l,i){
+   return l+": "+fmt(data.values[i],Number.isInteger(data.values[i])?0:2);});
+ canvas.setAttribute("aria-label",title+" — "+parts.join(", ")+" "+unitText(data.unit||""));
+}
+var _warnModuleOf={burn:2,quorum:3,write_majority:3,imbalance:4,heartbeat:5,raft_down:5,rho_high:6};
+function update(){
+ var v=readValues();state.values=v;
+ var c=computeAll(v,state.csvText,state.csvSynthetic);
+ state.computed=c;
+ /* Merkle staleness by leavesKey: editing back to the exact computed
+    leaves clears stale; any difference (incl. invalid) is stale. */
+ if(state.merkle.root){
+   state.merkle.stale=(currentLeavesKey()!==state.merkle.leavesKey);
+   if(state.merkle.proof&&state.merkle.proofLeafIndex!==v.leaf_index){
+     state.merkle.proof=null;state.merkle.proofLeafIndex=null;state.merkle.verified=null;
+   }
+ }
+ /* KPI grid */
+ var grid=$("kpiGrid");
+ grid.innerHTML=KPI_META.map(function(k,i){
+   var val=c.kpis[i];
+   var pct=fin(val)?Math.max(0,Math.min(100,val/k[4]*100)):0;
+   var sat=fin(val)&&val>=k[4];
+   return '<div class="kpi"><div class="kl">'+esc(lang==="ar"?k[0]:k[1])+'</div>'+
+     '<div class="kv">'+fmt(val,k[3])+'</div><div class="ku">'+esc(unitText(k[2]))+
+     " · "+T("مقياس الشريط حتى ","bar scale to ")+fmt(k[4],0)+" "+esc(unitText(k[2]))+
+     (sat?" · ▲ "+T("مشبع","saturated"):"")+"</div>"+
+     '<div class="bar"><div class="'+(sat?"sat":"")+'" data-pct="'+pct+'" style="width:0%"></div></div></div>';
+ }).join("");
+ if(typeof requestAnimationFrame!=="undefined")requestAnimationFrame(function(){
+   grid.querySelectorAll(".bar>div").forEach(function(b){
+     b.style.width=b.getAttribute("data-pct")+"%";});
+ });
+ var _dash={labels:["RTT",T("التزام متزامن","sync commit"),T("استجابة طابور","queue response"),T("زمن كاش","cache latency")],
+   values:[c.m1.rttMs,c.m3.syncCommitMs,c.m6.meanResponseMs,c.m7.effectiveMs],unit:"ms",
+   note:T("أزمنة النظام","System latencies")};
+ drawChart($("dashChart"),_dash);
+ setChartAria($("dashChart"),T("رسم أزمنة النظام","System latency chart"),_dash);
+ /* errors / warnings */
+ var ge=$("globalErr");
+ if(c.errors.length){ge.className="err show";
+   ge.innerHTML=c.errors.map(function(e){return esc(errorText(e));}).join("<br>");}
+ else{ge.className="err";ge.innerHTML="";}
+ var gw=$("globalWarn");
+ if(c.warnings.length){gw.className="warnbox show";
+   gw.innerHTML=c.warnings.map(function(w){return esc(warningText(w));}).join("<br>");}
+ else{gw.className="warnbox";gw.innerHTML="";}
+ var invalid=c.errors.length>0;
+ if(invalid&&!state.wasInvalid)logEvent("مدخلات غير صالحة — المؤشرات — والتصدير ممنوع.",
+   "Invalid inputs — KPIs show — and export is blocked.");
+ if(!invalid&&state.wasInvalid)logEvent("عادت المدخلات صالحة — المؤشرات حية.",
+   "Inputs valid again — KPIs are live.");
+ state.wasInvalid=invalid;
+ /* modules */
+ MODULES.forEach(function(mod){
+   var res=$("res"+mod.n);if(!res)return;
+   res.innerHTML=resultsFor(mod.n,c,v).map(function(r){
+     return '<div class="row"><span class="rl">'+esc(lang==="ar"?r[0]:r[1])+
+       '</span><span class="rv">'+esc(fmt(r[2],r[4]))+(r[3]?" "+esc(unitText(r[3])):"")+"</span></div>";
+   }).join("");
+   var _cd=chartData(mod.n,c);
+   drawChart($("chart"+mod.n),_cd);
+   setChartAria($("chart"+mod.n),lang==="ar"?mod.ar:mod.en,_cd);
+   /* per-module error/warning slot + field aria-invalid */
+   var modErrs=c.errors.filter(function(e){return e.indexOf(mod.n+":")===0;});
+   var errEl=$("err"+mod.n);
+   if(errEl){
+     if(modErrs.length){errEl.className="err show";
+       errEl.innerHTML=modErrs.map(function(e){return esc(errorText(e));}).join("<br>");}
+     else{errEl.className="err";errEl.innerHTML="";}
+   }
+   var modWarns=c.warnings.filter(function(w){return _warnModuleOf[w]===mod.n;});
+   var warnEl=$("warn"+mod.n);
+   if(warnEl){
+     if(modWarns.length){warnEl.className="warnbox show";
+       warnEl.innerHTML=modWarns.map(function(w){return esc(warningText(w));}).join("<br>");}
+     else{warnEl.className="warnbox";warnEl.innerHTML="";}
+   }
+   (FIELDS[mod.n]||[]).forEach(function(f){
+     var el=$("in_"+f[0]);if(!el)return;
+     var bad=modErrs.some(function(e){return e===(mod.n+":"+f[0]);});
+     el.setAttribute("aria-invalid",bad?"true":"false");
+   });
+   if(mod.n===10){
+     var ctEl=$("csvText");
+     if(ctEl){ctEl.setAttribute("aria-invalid",modErrs.length?"true":"false");
+       ctEl.setAttribute("aria-describedby","err10");}
+   }
+ });
+ /* CSV tag + rejected */
+ var tag=$("csvTag"),tagT=$("csvTagTitle");
+ var tagHtml=state.csvSynthetic?
+   '<span class="tag">SYNTHETIC</span>':
+   '<span class="tag ok">'+T("بيانات مستخدم","USER DATA")+"</span>";
+ if(tag)tag.innerHTML=tagHtml;
+ if(tagT){tagT.textContent=state.csvSynthetic?"SYNTHETIC":T("بيانات مستخدم","USER DATA");
+   tagT.className=state.csvSynthetic?"tag":"tag ok";}
+ var rej=$("csvRejected");
+ if(rej){
+   var reasons={fields:T("عدد حقول غير 4","not 4 fields"),
+     timestamp:T("طابع زمني غير صالح/غير حقيقي","invalid/non-real timestamp"),
+     latency:T("زمن ليس عشرياً صارماً ≥0","latency not strict decimal ≥0"),
+     status:T("حالة ليست عدداً 100–599","status not integer 100–599"),
+     bytes:T("بايتات ليست عدداً صحيحاً ≥0","bytes not integer ≥0")};
+   if(c.m10.csv.rejected.length){
+     rej.innerHTML="<h3>"+T("صفوف مرفوضة","Rejected rows")+" ("+
+       c.m10.csv.rejected.length+")</h3><table><caption>"+
+       T("صفوف CSV المرفوضة مع رقم السطر والسبب","Rejected CSV rows with line number and reason")+
+       '</caption><tr><th scope="col">'+
+       T("السطر","Line")+'</th><th scope="col">'+T("السبب","Reason")+"</th></tr>"+
+       c.m10.csv.rejected.slice(0,50).map(function(r){
+         return "<tr><td>"+r.line+"</td><td>"+esc(reasons[r.reason]||r.reason)+"</td></tr>";
+       }).join("")+"</table>"+
+       (c.m10.csv.rejected.length>50?'<p class="small">'+
+         T("تُعرض أول 50 فقط؛ القائمة الكاملة في التصدير عندما يكون التصدير مسموحاً (يُمنع عند مدخلات غير صالحة أو جذر ميركل قديم).",
+           "First 50 shown; the full list is in the export when export is allowed (blocked on invalid inputs or a stale Merkle root).")+"</p>":"");
+   }else rej.innerHTML="";
+ }
+ renderCsvStatus();
+ renderMerkle();
+ renderExportStatus();
+}
+function exportBlockedReason(){
+ var c=state.computed;
+ if(!c||c.errors.length)return T("التصدير ممنوع: مدخلات غير صالحة أو CSV مرفوض.",
+   "Export blocked: invalid inputs or refused CSV.");
+ if(state.merkle.stale)return T("التصدير ممنوع: جذر ميركل قديم بعد تعديل الأوراق — أعد حسابه.",
+   "Export blocked: Merkle root is stale after leaf edits — recompute it.");
+ return null;
+}
+function renderExportStatus(){
+ var el=$("exportStatus");if(!el)return;
+ var blocked=exportBlockedReason();
+ var map={
+  csv_done:T("صُدّر CSV بنجاح.","CSV exported."),
+  json_done:T("صُدّر JSON بنجاح.","JSON exported.")};
+ el.textContent=blocked||(state.exportKey?map[state.exportKey]:"");
+}
+function exportObject(){
+ var c=state.computed,v=state.values;
+ var kpis={};
+ KPI_META.forEach(function(k,i){kpis["kpi"+(i+1)+"_"+k[1]]=
+   {value:c.kpis[i],unit:k[2]};});
+ function strip(o){var out={};Object.keys(o).forEach(function(key){
+   if(key==="owners"||key==="leaves"||key==="csv")return;
+   var val=o[key];
+   if(typeof val==="number"&&!isFinite(val))out[key]=null;else out[key]=val;});
+   return out;}
+ var proofOk=!state.merkle.stale&&state.merkle.proof&&
+   state.merkle.proofLeafIndex===v.leaf_index;
+ return {
+  lab:"LAB 74 — Distributed Systems & Cloud Engineering Lab",
+  credit:"المطور مرتضى / Developer Mortada",
+  lang:lang, /* UI language at export; keys/labels are machine format (English), proof side left/right are machine values */
+  exportedAt:new Date().toISOString(),
+  moduleFlags:{
+   m1:{simplified:true,note:"labelled approx fibre speed; throughput=min(bandwidth,window/RTT)"},
+   m2:{simplified:true,note:"independence assumed; burn simplified uniform-traffic/time-based"},
+   m3:{simplified:true,note:"commit latency simplified; quorumIntersectionOnly, no freshness claim"},
+   m4:{synthetic:true,note:"deterministic synthetic keys/vnodes"},
+   m5:{educational:true,note:"Raft educational, not an implementation"},
+   m6:{synthetic:true,note:"Erlang-C exact M/M/c; load-balancing requests deterministic synthetic, least-connections=earliest-free"},
+   m7:{simplified:true,note:"hit ratio user-entered; TTL mean age uniform assumption"},
+   m8:{exampleLeaves:true,note:"odd-node duplication convention (ambiguity caveat); root real SHA-256"},
+   m9:{simplified:true,userPrice:true,note:"prices user inputs only; sustained-load monthly requests"},
+   m10:{synthetic:state.csvSynthetic,note:"strict CSV; naive timestamps treated as UTC"}
+  },
+  inputs:v,kpis:kpis,
+  modules:{m1:strip(c.m1),m2:strip(c.m2),m3:strip(c.m3),m4:strip(c.m4),
+    m5:strip(c.m5),m6:strip(c.m6),m7:strip(c.m7),m8:strip(c.m8),m9:strip(c.m9)},
+  warnings:c.warnings,
+  merkle:{root:state.merkle.stale?null:state.merkle.root,
+    stale:state.merkle.stale,
+    proofLeafIndex:proofOk?state.merkle.proofLeafIndex:null,
+    verified:proofOk?state.merkle.verified:null,
+    proof:proofOk?state.merkle.proof:null},
+  csv:{synthetic:state.csvSynthetic,header:CSV_HEADER,
+    stats:c.m10.csv.stats,rejected:c.m10.csv.rejected}
+ };
+}
+function download(name,text,type){
+ var blob=new Blob([text],{type:type});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function doExport(kind){
+ var blocked=exportBlockedReason();
+ if(blocked){state.exportKey=null;renderExportStatus();
+   logEvent("مُنع التصدير: "+blocked,"Export blocked: "+blocked);return;}
+ var obj=exportObject();
+ if(kind==="json"){
+   download("lab74-distributed-systems.json",JSON.stringify(obj,null,2),"application/json");
+   state.exportKey="json_done";
+ }else{
+   var lines=["section,key,value,unit"];
+   function q(s){s=String(s===null||s===undefined?"":s);
+     /* CSV formula-injection neutralisation (pure numbers stay numeric) */
+     if(!/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)&&/^\s*[=+\-@|%\t\r]/.test(s))s="'"+s;
+     return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+   Object.keys(obj.inputs).forEach(function(k){
+     lines.push(["input",q(k),q(obj.inputs[k]),""].join(","));});
+   Object.keys(obj.kpis).forEach(function(k){
+     lines.push(["kpi",q(k),q(obj.kpis[k].value),q(obj.kpis[k].unit)].join(","));});
+   Object.keys(obj.modules).forEach(function(mk){
+     Object.keys(obj.modules[mk]).forEach(function(k){
+       var val=obj.modules[mk][k];
+       lines.push([mk,q(k),q(Array.isArray(val)?val.join(" "):val),""].join(","));});});
+   lines.push(["meta","lab",q(obj.lab),""].join(","));
+   lines.push(["csv","header",q(obj.csv.header),""].join(","));
+   lines.push(["csv","synthetic",obj.csv.synthetic,""].join(","));
+   if(obj.csv.stats)Object.keys(obj.csv.stats).forEach(function(k){
+     lines.push(["csv_stats",q(k),q(obj.csv.stats[k]),""].join(","));});
+   obj.csv.rejected.forEach(function(r){
+     lines.push(["csv_rejected","line_"+r.line,q(r.reason),""].join(","));});
+   lines.push(["meta","lang",q(obj.lang),""].join(","));
+   lines.push(["meta","exported_at",q(obj.exportedAt),""].join(","));
+   lines.push(["meta","credit",q(obj.credit),""].join(","));
+   Object.keys(obj.moduleFlags).forEach(function(mk){
+     Object.keys(obj.moduleFlags[mk]).forEach(function(k){
+       lines.push(["module_flag",q(mk+"_"+k),q(obj.moduleFlags[mk][k]),""].join(","));});});
+   obj.warnings.forEach(function(w){
+     lines.push(["warning",q(w),q(warningText(w)),""].join(","));});
+   lines.push(["merkle","root",q(obj.merkle.root),""].join(","));
+   lines.push(["merkle","stale",obj.merkle.stale,""].join(","));
+   lines.push(["merkle","proof_leaf_index",q(obj.merkle.proofLeafIndex),""].join(","));
+   lines.push(["merkle","verified",q(obj.merkle.verified),""].join(","));
+   if(obj.merkle.proof)obj.merkle.proof.forEach(function(step,i){
+     lines.push(["merkle_proof","step_"+(i+1),q(step.side+" "+step.hash),""].join(","));});
+   download("lab74-distributed-systems.csv",lines.join("\n"),"text/csv");
+   state.exportKey="csv_done";
+ }
+ logEvent(kind==="json"?"صُدّرت النتائج JSON.":"صُدّرت النتائج CSV.",
+   kind==="json"?"Results exported as JSON.":"Results exported as CSV.");
+ renderExportStatus();
+}
+/* Merkle async SHA-256 */
+function hexOf(buf){
+ return Array.prototype.map.call(new Uint8Array(buf),function(b){
+   return b.toString(16).padStart(2,"0");}).join("");
+}
+function bytesOfHex(hex){
+ var out=new Uint8Array(hex.length/2);
+ for(var i=0;i<out.length;i++)out[i]=parseInt(hex.substr(i*2,2),16);
+ return out;
+}
+function sha256(bytes){return crypto.subtle.digest("SHA-256",bytes);}
+async function merkleTree(leaves){
+ var enc=new TextEncoder(),level=[],i;
+ for(i=0;i<leaves.length;i++)level.push(hexOf(await sha256(enc.encode(leaves[i]))));
+ var leafHashes=level.slice(),levels=[level.slice()];
+ while(level.length>1){
+   var next=[];
+   for(i=0;i<level.length;i+=2){
+     var left=level[i],right=level[i+1]||level[i];
+     var lb=bytesOfHex(left),rb=bytesOfHex(right);
+     var both=new Uint8Array(lb.length+rb.length);
+     both.set(lb);both.set(rb,lb.length);
+     next.push(hexOf(await sha256(both)));
+   }
+   level=next;levels.push(level.slice());
+ }
+ return {root:level[0],leafHashes:leafHashes,levels:levels};
+}
+function merkleProof(levels,index){
+ var proof=[],idx=index;
+ for(var l=0;l<levels.length-1;l++){
+   var level=levels[l],sib=(idx%2===0)?(level[idx+1]||level[idx]):level[idx-1];
+   proof.push({side:(idx%2===0)?"right":"left",hash:sib});
+   idx=Math.floor(idx/2);
+ }
+ return proof;
+}
+async function computeMerkle(){
+ if(state.merkle.computing||state.merkle.verifying)return; /* re-entry guard */
+ if(!window.crypto||!crypto.subtle){
+   state.merkle.error="unavailable";state.merkle.statusCode="unavailable";
+   renderMerkle();return;
+ }
+ var leaves=state.computed?state.computed.m8.leaves.slice():[];
+ if(!leaves.length||state.computed.errors.some(function(e){return e.indexOf("8:")===0;})){
+   state.merkle.statusCode="fix_leaves";renderMerkle();return;
+ }
+ var leavesKeyStart=leaves.join("\n");
+ var leafIndexStart=state.values.leaf_index;
+ state.merkle.computing=true;state.merkle.statusCode="computing";
+ renderMerkle();
+ try{
+   var tree=await merkleTree(leaves);
+   state.merkle.root=tree.root;state.merkle.levels=tree.levels;
+   state.merkle.leafHashes=tree.leafHashes;
+   state.merkle.leavesKey=leavesKeyStart;
+   state.merkle.error=null;state.merkle.verified=null;
+   /* async race: leaves may have changed while hashing */
+   state.merkle.stale=(currentLeavesKey()!==leavesKeyStart);
+   if(!state.merkle.stale&&state.values.leaf_index===leafIndexStart){
+     state.merkle.proof=merkleProof(tree.levels,leafIndexStart-1);
+     state.merkle.proofLeafIndex=leafIndexStart;
+     state.merkle.statusCode="computed";
+   }else{
+     state.merkle.proof=null;state.merkle.proofLeafIndex=null;
+     state.merkle.statusCode=state.merkle.stale?"stale":"proof_cleared";
+   }
+   logEvent("حُسب جذر ميركل SHA-256 حقيقي.","Real SHA-256 Merkle root computed.");
+ }catch(e){
+   state.merkle.error="failed";state.merkle.statusCode="failed";
+ }
+ state.merkle.computing=false;
+ renderMerkle();renderExportStatus();
+}
+async function verifyMerkle(){
+ if(state.merkle.computing||state.merkle.verifying)return;
+ if(!state.merkle.root||state.merkle.stale){
+   state.merkle.statusCode="need_root";renderMerkle();return;
+ }
+ if(!window.crypto||!crypto.subtle){
+   state.merkle.statusCode="unavailable";renderMerkle();return;
+ }
+ var leaves=state.computed.m8.leaves.slice();
+ var leafIndexStart=state.values.leaf_index;
+ var idx=leafIndexStart-1;
+ if(idx<0||idx>=leaves.length){
+   state.merkle.statusCode="leaf_range";renderMerkle();return;
+ }
+ var leavesKeyStart=leaves.join("\n");
+ state.merkle.verifying=true;state.merkle.statusCode="verifying";
+ renderMerkle();
+ try{
+   var enc=new TextEncoder();
+   var cur=hexOf(await sha256(enc.encode(leaves[idx])));
+   var proof=merkleProof(state.merkle.levels,idx);
+   for(var i=0;i<proof.length;i++){
+     var a=proof[i].side==="left"?proof[i].hash:cur;
+     var b=proof[i].side==="left"?cur:proof[i].hash;
+     var ab=bytesOfHex(a),bb=bytesOfHex(b),both=new Uint8Array(ab.length+bb.length);
+     both.set(ab);both.set(bb,ab.length);
+     cur=hexOf(await sha256(both));
+   }
+   if(currentLeavesKey()!==leavesKeyStart||state.values.leaf_index!==leafIndexStart){
+     /* changed mid-verify: discard, mark stale if leaves differ */
+     state.merkle.verified=null;state.merkle.proof=null;state.merkle.proofLeafIndex=null;
+     state.merkle.stale=(currentLeavesKey()!==state.merkle.leavesKey);
+     state.merkle.statusCode=state.merkle.stale?"stale":"proof_cleared";
+   }else{
+     state.merkle.proof=proof;state.merkle.proofLeafIndex=leafIndexStart;
+     state.merkle.verified=(cur===state.merkle.root);
+     state.merkle.statusCode=state.merkle.verified?"verified_ok":"verified_fail";
+     logEvent(state.merkle.verified?"تحقق برهان ميركل: مطابق للجذر.":
+       "تحقق برهان ميركل: غير مطابق!",
+       state.merkle.verified?"Merkle proof verified against root.":
+       "Merkle proof does NOT match root!");
+   }
+ }catch(e){state.merkle.verified=null;state.merkle.statusCode="verify_failed";}
+ state.merkle.verifying=false;
+ renderMerkle();renderExportStatus();
+}
+function merkleStatusText(code){
+ var map={
+  computing:T("جارٍ حساب SHA-256…","Computing SHA-256…"),
+  verifying:T("جارٍ التحقق من البرهان…","Verifying proof…"),
+  unavailable:T("crypto.subtle غير متاح في هذا المتصفح/السياق — لا جذر مزيف.",
+    "crypto.subtle unavailable in this browser/context — no fake root."),
+  failed:T("فشل حساب SHA-256 بصدق — لا نتيجة مزيفة.",
+    "SHA-256 computation failed honestly — no fake result."),
+  verify_failed:T("فشل التحقق بصدق.","Verification failed honestly."),
+  fix_leaves:T("أصلح أوراق ميركل أولاً (1–1024 سطراً، نص ≤262,144 حرفاً).",
+    "Fix Merkle leaves first (1–1024 lines, text ≤262,144 chars)."),
+  need_root:T("احسب الجذر أولاً (أو أعد حسابه بعد التعديل).",
+    "Compute the root first (or recompute after edits)."),
+  leaf_range:T("رقم الورقة خارج النطاق (يبدأ من 1).","Leaf number out of range (1-based)."),
+  stale:T("الأوراق تغيّرت — الجذر قديم والتصدير ممنوع حتى إعادة الحساب.",
+    "Leaves changed — root stale, export blocked until recomputed."),
+  proof_cleared:T("تغيّر رقم الورقة — مُسح البرهان السابق؛ تحقق من جديد للورقة المختارة.",
+    "Leaf number changed — previous proof cleared; verify again for the selected leaf."),
+  computed:T("حُسب الجذر والبرهان للورقة المختارة.","Root and selected-leaf proof computed."),
+  verified_ok:T("✓ البرهان مطابق للجذر.","✓ Proof matches root."),
+  verified_fail:T("✗ البرهان غير مطابق للجذر.","✗ Proof does not match root.")};
+ return map[code]||"";
+}
+function renderMerkle(){
+ var out=$("merkleOut"),st=$("merkleStatus");
+ var busy=state.merkle.computing||state.merkle.verifying;
+ var bc=$("merkleCompute"),bv=$("merkleVerify");
+ if(bc)bc.disabled=busy;
+ if(bv)bv.disabled=busy;
+ if(st){
+   /* status stored as a code: persists across update/resize, re-translates */
+   var code=state.merkle.computing?"computing":
+     (state.merkle.verifying?"verifying":
+     (state.merkle.stale?"stale":state.merkle.statusCode));
+   st.textContent=code?merkleStatusText(code):
+     (state.merkle.stale?merkleStatusText("stale"):"");
+ }
+ if(!out)return;
+ if(state.merkle.error==="unavailable"&&!state.merkle.root){
+   out.innerHTML=esc(T("crypto.subtle غير متاح — الجذر لا يُحسب ولا يُزيف.",
+     "crypto.subtle unavailable — root is neither computed nor faked."));return;
+ }
+ if(!state.merkle.root){out.innerHTML=esc(T(
+   "الجذر لم يُحسب بعد — اضغط «احسب جذر ميركل». الأوراق الافتراضية مثال موسوم.",
+   "Root not computed yet — press “Compute Merkle root”. Default leaves are a labelled example."));return;}
+ var html="<div>"+T("جذر ميركل SHA-256:","Merkle root SHA-256:")+
+   (state.merkle.stale?' <span class="tag">'+T("قديم — أعد الحساب","STALE — recompute")+"</span>":"")+
+   '</div><div class="mono">'+esc(state.merkle.root)+"</div>";
+ if(state.merkle.proof&&!state.merkle.stale){
+   html+="<div>"+T("برهان الورقة ","Proof for leaf ")+
+     esc(state.merkle.proofLeafIndex)+": "+
+     state.merkle.proof.length+" "+T("تجزئة","hashes")+"</div>"+
+     state.merkle.proof.map(function(p,i){
+       var side=p.side==="left"?T("يسار","left"):T("يمين","right");
+       return '<div class="mono">'+(i+1)+". "+esc(side)+" "+esc(p.hash)+"</div>";}).join("");
+ }
+ if(state.merkle.verified!==null&&!state.merkle.stale&&state.merkle.proof)
+   html+="<div><strong>"+(state.merkle.verified?
+     T("✓ البرهان مطابق للجذر","✓ Proof matches root"):
+     T("✗ البرهان غير مطابق","✗ Proof does not match"))+"</strong></div>";
+ out.innerHTML=html;
+}
+</script>
+<script>
+"use strict";
+var MODEL_AR=[
+"<strong>1 الزمن:</strong> انتشار بسرعة ألياف تقريبية موسومة 2×10⁸ m/s؛ RTT=2·انتشار+2·إرسال+معالجة؛ BDP=نطاق×RTT؛ ليتل L=λW؛ إنتاجية قصوى=min(عرض النطاق، نافذة/RTT) وحد النافذة وحده يُعرض منفصلاً (KiB=1024 بايت).",
+"<strong>2 التوفر:</strong> توالٍ/توازٍ/k-of-n دقيق بافتراض استقلال؛ MTBF/(MTBF+MTTR)؛ ميزانية أخطاء 30 يوماً=(1−SLO)×43200 دقيقة؛ حرق مبسّط موسوم بافتراض حركة منتظمة/زمني=مرصود/مسموح بلا نوافذ؛ استهلاك متوقع 30 يوماً=حرق×100% ووقت نفاد=30/حرق يوماً بهذا المعدل الثابت.",
+"<strong>3 النسخ:</strong> تداخل W+R−N؛ التزام متزامن/غير متزامن نموذج مبسّط موسوم؛ حجم بيانات معرضة=تأخر×معدل كتابة؛ RPO تقريبي=زمن التأخر؛ قدم=تأخر+قراءة؛ تقاطع النصاب وحده لا يدّعي حداثة.",
+"<strong>4 التجزئة:</strong> FNV-1a ثم خلط fmix32 موثّق على أسماء عقد/مفاتيح حتمية اصطناعية موسومة؛ مالك=خليفة على الحلقة؛ انتقال بعدّ حقيقي عند N→N+1.",
+"<strong>5 Raft تعليمي موسوم:</strong> أغلبية ⌊n/2⌋+1، تحمّل ⌊(n−1)/2⌋، التزام=ثالث أكبر matchIndex في مثال خمس عقد؛ ليس تنفيذاً.",
+"<strong>6 الطوابير:</strong> Erlang-C دقيق M/M/c بتكرار مقيّس بلا فيض؛ Wq=Pw/(cμ−λ)؛ ρ≥1 خطأ صريح؛ مقارنة موازنة على طلبات حتمية اصطناعية موسومة (وصول كل 1000/λ ms، خدمة ((i·37)%9)+1 ms)؛ least-connections=أبكر فراغاً/أقل عملاً متبقياً، تعادل بأدنى فهرس.",
+"<strong>7 الكاش:</strong> نسبة إصابة مدخلة منك فقط؛ زمن فعّال مزيج إصابة/إخفاق؛ متوسط عمر TTL/2 بافتراض منتظم موسوم؛ تغطية سعة ليست تنبؤ إصابة؛ KB=1000 بايت هنا.",
+"<strong>8 ميركل:</strong> SHA-256 حقيقي crypto.subtle؛ تكرار أخير فردي موسوم مع غموضه المعروف (مجموعات مختلفة قد تشارك الجذر، فلا يثبت عدد الأوراق)؛ برهان ⌈log₂n⌉ لورقة مرقمة من 1؛ جذر قديم يمنع التصدير.",
+"<strong>9 التوسع:</strong> أسعار مدخلاتك فقط لا أسعار مزوّد؛ طلبات شهرية بحمل مستمر موسوم؛ زمن توسّع مبسّط موسوم بدفعات متوازية.",
+"<strong>10 CSV صارم:</strong> ترويسة دقيقة timestamp,latency_ms,status,bytes؛ طابع ISO حقيقي، عشري صارم، حالة 100–599، بايتات صحيحة ≥0؛ حدا 10,000 صف/2,000,000 حرف وزمن ≤1e9 ms وبايتات ≤2^53−1 و-0 مرفوض؛ طابع بلا منطقة يُعامل UTC وكسور ثانية حتى 6 أرقام تُقطع لمللي ثانية وسنوات 0000–0099 حرفية؛ اختلاف ترويسة يرفض الكل؛ صفوف مرفوضة بسطر وسبب؛ نسب nearest-rank؛ انحدار OLS بايتات~زمن مع R²؛ عيّنة اصطناعية موسومة.",
+"<strong>مراجع:</strong> Little (1961) قانون ليتل، Operations Research 9(3)؛ Brewer (2000) حدسية CAP، PODC؛ Gilbert &amp; Lynch (2002) برهان CAP، SIGACT News 33(2)؛ Karger وآخرون (1997) التجزئة المتسقة، STOC؛ DeCandia وآخرون (2007) Dynamo، SOSP؛ Ongaro &amp; Ousterhout (2014) Raft، USENIX ATC؛ Lamport (1998) Paxos؛ Erlang (1917) صيغ الانتظار؛ Merkle (1988) أشجار التجزئة، CRYPTO '87؛ Dean &amp; Barroso (2013) ذيل الزمن، CACM 56(2)؛ Vogels (2009) اتساق نهائي، ACM Queue؛ Beyer وآخرون (2016) كتاب Google SRE — ميزانيات الأخطاء.",
+"<strong>حدود عامة:</strong> مختبر تعليمي حسابي — لا يقيس شبكتك ولا يتصل بسحابة ولا يعدّ بديلاً عن قياس حقيقي أو تصميم إنتاج. كل مبسّط/تعليمي/اصطناعي موسوم باللغتين. التصدير CSV/JSON بصيغة آلية: مفاتيح إنجليزية وحقل lang للغة الواجهة وأعلام لكل قسم، وجهة برهان ميركل left/right قيم آلية."];
+var MODEL_EN=[
+"<strong>1 Latency:</strong> labelled approx. fibre speed 2×10⁸ m/s; RTT=2·prop+2·trans+proc; BDP=bandwidth×RTT; Little L=λW; max throughput=min(bandwidth, window/RTT), window-only bound shown separately (KiB=1024 bytes).",
+"<strong>2 Availability:</strong> exact series/parallel/k-of-n assuming independence; MTBF/(MTBF+MTTR); 30-day error budget=(1−SLO)×43200 min; labelled simplified burn under uniform-traffic/time-based assumption=observed/allowed, no windows; projected 30d consumption=burn×100%, time-to-exhaustion=30/burn days at that constant rate.",
+"<strong>3 Replication:</strong> overlap W+R−N; sync/async commit labelled simplified model; data-at-risk volume=lag×write rate; RPO approx.=lag time; staleness=lag+read; quorum intersection only, no freshness claim.",
+"<strong>4 Hashing:</strong> FNV-1a plus documented fmix32 avalanche over deterministic labelled synthetic node/key names; owner=ring successor; movement by real recount N→N+1.",
+"<strong>5 Raft (labelled educational):</strong> majority ⌊n/2⌋+1, tolerance ⌊(n−1)/2⌋, commit=3rd-largest matchIndex in the 5-node example; not an implementation.",
+"<strong>6 Queueing:</strong> exact Erlang-C M/M/c via scaled recurrence (no overflow); Wq=Pw/(cμ−λ); ρ≥1 explicit error; load-balancing comparison on labelled deterministic synthetic requests (arrival every 1000/λ ms, service ((i·37)%9)+1 ms); least-connections=earliest-free/least remaining workload, ties by lowest index.",
+"<strong>7 Cache:</strong> hit ratio is your input only; effective latency is hit/miss mix; mean age TTL/2 labelled uniform assumption; capacity coverage is not a hit prediction; KB=1000 bytes here.",
+"<strong>8 Merkle:</strong> real SHA-256 via crypto.subtle; labelled odd-last duplication with its known ambiguity (different leaf sets can share a root, so it does not prove leaf count); proof ⌈log₂n⌉ for a 1-based leaf; stale root blocks export.",
+"<strong>9 Autoscaling:</strong> prices are your inputs only, never provider prices; monthly requests labelled sustained load; scale-out labelled simplified parallel batches.",
+"<strong>10 Strict CSV:</strong> exact header timestamp,latency_ms,status,bytes; real ISO timestamps, strict decimals, status 100–599, integer bytes ≥0; caps 10,000 rows / 2,000,000 chars, latency ≤1e9 ms, bytes ≤2^53−1, -0 rejected; naive timestamps treated as UTC, fractional seconds up to 6 digits truncated to ms, years 0000–0099 literal; header mismatch refuses all; rejected rows with line+reason; nearest-rank percentiles; OLS bytes~latency with R²; labelled synthetic sample.",
+"<strong>References:</strong> Little (1961), Operations Research 9(3); Brewer (2000) CAP conjecture, PODC; Gilbert &amp; Lynch (2002) CAP proof, SIGACT News 33(2); Karger et al. (1997) consistent hashing, STOC; DeCandia et al. (2007) Dynamo, SOSP; Ongaro &amp; Ousterhout (2014) Raft, USENIX ATC; Lamport (1998) Paxos; Erlang (1917) waiting-time formulae; Merkle (1988), CRYPTO '87 proceedings; Dean &amp; Barroso (2013) tail at scale, CACM 56(2); Vogels (2009) eventually consistent, ACM Queue; Beyer et al. (2016) Google SRE Book — error budgets.",
+"<strong>General limits:</strong> an educational calculation lab — it does not measure your network, connect to any cloud, or replace real measurement or production design. Every simplified/educational/synthetic item is labelled in both languages. CSV/JSON export is a machine format: English keys, a lang field for the UI language, per-module flags, and Merkle proof side left/right as machine values."];
+function renderModel(){
+ $("modelBody").innerHTML=(lang==="ar"?MODEL_AR:MODEL_EN).map(function(s){
+   return "<p>"+s+"</p>";}).join("");
+}
+function applyStaticLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=(lang==="ar")?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(function(el){
+   el.textContent=lang==="ar"?el.getAttribute("data-ar"):el.getAttribute("data-en");});
+ document.querySelectorAll("[data-aria-ar]").forEach(function(el){
+   el.setAttribute("aria-label",lang==="ar"?
+     el.getAttribute("data-aria-ar"):el.getAttribute("data-aria-en"));});
+ $("langBtn").textContent=(lang==="ar")?"English":"العربية";
+ document.title=T("LAB 74 — مختبر هندسة الأنظمة الموزعة والسحابة — المطور مرتضى",
+   "LAB 74 — Distributed Systems & Cloud Engineering Lab — Developer Mortada");
+}
+function setLang(next){
+ var preserve=savedValues();
+ lang=next;
+ applyStaticLang();
+ renderModules(preserve);
+ renderModel();
+ renderEvents();
+ renderSabounaChrome();
+ update();
+ logEvent("بُدّلت اللغة إلى العربية — المدخلات وCSV محفوظة.",
+   "Language switched to English — inputs and CSV preserved.");
+}
+$("langBtn").addEventListener("click",function(){
+ setLang(lang==="ar"?"en":"ar");});
+$("exportCsv").addEventListener("click",function(){doExport("csv");});
+$("exportJson").addEventListener("click",function(){doExport("json");});
+var _updateResizeQueued=false;
+window.addEventListener("resize",function(){
+ if(_updateResizeQueued)return;_updateResizeQueued=true;
+ requestAnimationFrame(function(){_updateResizeQueued=false;
+   if(typeof _chartSizeCache!=="undefined"&&_chartSizeCache&&_chartSizeCache.clear)_chartSizeCache.clear();
+   else if(typeof WeakMap!=="undefined")_chartSizeCache=new WeakMap();
+   if(state.computed)update();});
+});
+</script>
+<script>
+"use strict";
+/* Sabouna AI: local live-data answers + general questions via Sabouna site.
+   No key field ever; local project data is not sent to the server. */
+var sabHistory=[]; /* general Q&A only: local lab answers are NEVER sent to the server */
+var sabBusy=false;
+function sabAdd(text,who){
+ var box=$("sabMsgs"),d=document.createElement("div");
+ d.className="msg "+who;d.textContent=text;
+ box.appendChild(d);
+ while(box.children.length>60)box.removeChild(box.firstChild); /* cap DOM nodes */
+ box.scrollTop=box.scrollHeight;
+ return d;
+}
+function kpiText(i){
+ var c=state.computed,k=KPI_META[i];
+ return (lang==="ar"?k[0]:k[1])+": "+fmt(c?c.kpis[i]:null,k[3])+" "+unitText(k[2]);
+}
+function sabNorm(t){
+ return String(t).toLowerCase()
+  .replace(/[\u064b-\u0652\u0640]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+}
+function localAnswer(raw){
+ var q=" "+sabNorm(raw).replace(/[؟?!.،,;:؛"']/g," ")+" ";
+ var c=state.computed;
+ function has(){for(var i=0;i<arguments.length;i++){
+   if(q.indexOf(sabNorm(arguments[i]))>=0)return true;}return false;}
+ function word(w){return new RegExp("\\b"+w+"\\b").test(q);}
+ function invalidNote(n){
+   return (c&&c.errors.some(function(e){return e.indexOf(n+":")===0;}))?
+     "\n"+T("تنبيه: مدخلات القسم "+n+" غير صالحة حالياً فالقيم —.",
+       "Note: Module "+n+" inputs are currently invalid, so values show —."):"";
+ }
+ if(/^\s*(hi|hello|hey|سلام|مرحبا|هلا|السلام عليكم)\s*$/.test(raw.trim().toLowerCase()))
+   return T("هلا! أنا صابونة AI. اسألني عن مؤشرات المختبر الحية أو أي قسم: الزمن، التوفر، النصاب، التجزئة، Raft، الطوابير، الكاش، ميركل، التوسع، CSV.",
+     "Hi! I am Sabouna AI. Ask me about the live KPIs or any module: latency, availability, quorum, hashing, Raft, queueing, cache, Merkle, autoscaling, CSV.");
+ if(has("اسمك","your name","who are you","من انت"))
+   return T("اسمي صابونة AI.","My name is Sabouna AI.");
+ if(has("من صنعك","من طورك","من عملك","who made you","who developed you","who built you"))
+   return T("صنعني المطور مرتضى / Developer Mortada.","I was made by the developer Mortada (المطور مرتضى).");
+ if(has("كيف استخدم","شلون استخدم","طريقة الاستخدام","how to use","how do i use","مساعدة المختبر"))
+   return T("عدّل أي مدخل في الأقسام العشرة وستتحدث لوحة 14 مؤشراً فوراً. في القسم 10 الصق CSV بالترويسة الدقيقة (التحليل تلقائي) أو حلّل العيّنة الاصطناعية الموسومة، ثم صدّر CSV/JSON من اللوحة. بدّل اللغة من الزر العلوي.",
+     "Edit any input in the ten modules and the 14-KPI dashboard updates instantly. In Module 10 paste CSV with the exact header (analysis is automatic) or analyse the labelled synthetic sample, then export CSV/JSON from the dashboard. Toggle language with the top button.");
+ if(has("المؤشرات","لوحة التحكم","kpis")||word("kpi")||
+    (word("dashboard")&&has("lab","kpi","module","المختبر")))
+   return T("المؤشرات الحية الآن:\n","Live KPIs now:\n")+
+     KPI_META.map(function(_,i){return "• "+kpiText(i);}).join("\n")+
+     (c&&c.errors.length?"\n"+T("مدخلات غير صالحة حالياً — المؤشرات —.",
+       "Inputs are currently invalid — KPIs show —."):"");
+ if((has("تصدير")||word("export"))&&
+    has("المختبر","النتائج","المؤشرات","lab","results","kpi","csv","json","dashboard","لوحة"))
+   return exportBlockedReason()||T("التصدير جاهز: زرّا CSV وJSON في لوحة التحكم، ويشمل المدخلات والمؤشرات ونتائج الأقسام وأعلام كل قسم وإحصاءات CSV مع علم synthetic وحقل lang.",
+     "Export is ready: CSV and JSON buttons on the dashboard, including inputs, KPIs, module results, per-module flags, CSV stats with the synthetic flag, and a lang field.");
+ if(word("csv")||has("سجل الطلبات","request log","العيّنة الاصطناعية","synthetic sample")){
+   var s=c&&c.m10.csv.stats;
+   if(!s)return T("CSV الحالي مرفوض أو بلا صفوف صالحة — انظر خطأ القسم 10 وأسباب الرفض.",
+     "Current CSV is refused or has no valid rows — see Module 10 error and rejection reasons.");
+   return "CSV"+(state.csvSynthetic?" SYNTHETIC":"")+
+     T(": صفوف صالحة ",": valid rows ")+s.count+
+     T("، مرفوضة ",", rejected ")+s.rejected+
+     T("، نسبة خطأ 5xx ",", 5xx error rate ")+fmt(s.errorRatePct,3)+"%"+
+     T("، متوسط ",", mean ")+fmt(s.meanLatency,2)+" ms, p95 "+fmt(s.p95,2)+
+     " ms, p99 "+fmt(s.p99,2)+" ms, R² "+fmt(s.r2,4)+".";
+ }
+ if(has("زمن الذهاب","rtt","الانتشار","propagation","bandwidth-delay","bdp","قانون ليتل","little",
+        "الزمن","الإنتاجية")||word("latency")||word("throughput"))
+   return kpiText(0)+"\n"+kpiText(1)+"\n"+kpiText(2)+"\n"+
+     T("الانتشار بسرعة ألياف تقريبية موسومة 2×10⁸ m/s؛ الإنتاجية القصوى محدودة بعرض النطاق وحد النافذة وحده معروض منفصلاً في القسم 1.",
+       "Propagation uses labelled approx. fibre speed 2×10⁸ m/s; max throughput is capped at link bandwidth with the window-only bound shown separately in Module 1.")+invalidNote(1);
+ if(has("ميزانية الأخطاء","error budget","معدل الحرق","burn rate")||word("slo"))
+   return kpiText(4)+"\n"+kpiText(5)+"\n"+
+     T("الحرق نموذج مبسّط موسوم بافتراض حركة منتظمة/زمني؛ الاستهلاك المتوقع خلال 30 يوماً ووقت النفاد في القسم 2.",
+       "Burn is a labelled simplified model under a uniform-traffic/time-based assumption; projected 30-day consumption and time-to-exhaustion are in Module 2.")+invalidNote(2);
+ if(has("التوفر","availability","mtbf","mttr","k-of-n"))
+   return kpiText(3)+"\n"+T("توازي ","Parallel ")+fmt(c?c.m2.parallelPct:null,4)+
+     "% · k-of-n "+fmt(c?c.m2.kofnPct:null,4)+"% · MTBF/MTTR "+
+     fmt(c?c.m2.mtbfAvailPct:null,4)+"% · "+
+     T("توقف k-of-n/30 يوماً ","k-of-n downtime/30d ")+fmt(c?c.m2.downtimeKofnMin30d:null,6)+" min."+
+     T(" بافتراض استقلال المكونات."," Assuming component independence.")+invalidNote(2);
+ if(has("النصاب","quorum")||
+    (has("replication")&&(has("quorum","database")||word("replica")||word("replicas")||word("lab")||word("module")))||
+    (has("النسخ")&&has("نصاب","مختبر","قسم","replica")))
+   return kpiText(6)+"\n"+T("التزام متزامن (مبسّط موسوم) ","Sync commit (labelled simplified) ")+
+     fmt(c?c.m3.syncCommitMs:null,2)+" ms · "+
+     T("حجم بيانات معرضة للخطر ","data-at-risk volume ")+fmt(c?c.m3.dataAtRiskMB:null,2)+" MB · "+
+     T("RPO تقريبي (زمن) ","RPO approx lag (time) ")+fmt(c?c.m3.rpoApproxLagS:null,3)+" s."+invalidNote(3);
+ if(has("التجزئة","consistent hashing","عقد افتراضية","virtual nodes")||word("hashing"))
+   return kpiText(7)+"\n"+T("توزيع العقد ","Node distribution ")+
+     (c&&c.m4.counts.length?c.m4.counts.join(" · "):"—")+
+     T("؛ مفاتيح تنتقل عند إضافة عقدة ","; keys moved on +1 node ")+
+     fmt(c?c.m4.moved:null,0)+"."+
+     T(" المفاتيح حتمية اصطناعية موسومة."," Keys are deterministic labelled synthetic.")+invalidNote(4);
+ if(word("raft")||has("matchindex","نبض القلب","heartbeat")||
+    (has("الإجماع","consensus")&&has("raft","مختبر","قسم","عقد","lab","module","nodes")))
+   return kpiText(8)+"\n"+T("أغلبية ","Majority ")+fmt(c?c.m5.majority:null,0)+
+     T("، أعطال محتملة ",", tolerated failures ")+fmt(c?c.m5.toleratedFailures:null,0)+
+     T(". قسم Raft تعليمي موسوم، ليس تنفيذاً.",". The Raft module is labelled educational, not an implementation.")+invalidNote(5);
+ if(has("الطوابير","الطابور","queueing","erlang","موازنة الحمل","load balancing","least-connections","round-robin")||word("queue"))
+   return kpiText(9)+"\n"+kpiText(10)+"\nρ="+fmt(c?c.m6.rho:null,4)+
+     T(". Erlang-C دقيق M/M/c؛ ρ≥1 خطأ صريح؛ least-connections = أبكر فراغاً في المحاكاة الحتمية.",
+       ". Erlang-C is exact M/M/c; ρ≥1 is an explicit error; least-connections = earliest-free in the deterministic simulation.")+invalidNote(6);
+ if(has("التخزين المؤقت","نسبة الإصابة","hit ratio")||word("cache")||word("cdn")||
+    /(^|\s)الكاش(\s|$)/.test(q))
+   return kpiText(11)+"\n"+T("تخفيف عن الأصل ","Origin offload ")+
+     fmt(c?c.m7.offloadPct:null,2)+"% · "+
+     T("نطاق موفّر ","bandwidth saved ")+fmt(c?c.m7.savedMbps:null,2)+" Mbps."+
+     T(" نسبة الإصابة مدخلة منك، لا تنبؤ."," Hit ratio is your input, not a prediction.")+invalidNote(7);
+ if(has("ميركل","merkle","sha-256","sha256"))
+   return T("أوراق ","Leaves ")+fmt(c?c.m8.leafCount:null,0)+
+     T("، طول برهان ",", proof length ")+fmt(c?c.m8.proofLen:null,0)+
+     T(" تجزئة. الجذر: "," hashes. Root: ")+
+     (state.merkle.root&&!state.merkle.stale?state.merkle.root:
+       T("غير محسوب/قديم — احسبه من القسم 8","not computed/stale — compute it in Module 8"))+"."+invalidNote(8);
+ if(has("التوسع","الكلفة","autoscaling","instances needed","النسخ اللازمة")||
+    word("scaling")||word("cost"))
+   return kpiText(12)+"\n"+T("كلفة شهرية بسعرك المدخل ","Monthly cost at your entered price ")+
+     fmt(c?c.m9.monthlyCost:null,2)+" · "+
+     T("لكل مليون طلب ","per million requests ")+fmt(c?c.m9.costPerMillion:null,5)+
+     T(". الأسعار مدخلاتك فقط.",". Prices are your inputs only.")+invalidNote(9);
+ if(has("هذا المختبر","عن المختبر","what is this lab","about this lab","شنو هذا"))
+   return T("LAB 74 مختبر هندسة الأنظمة الموزعة والسحابة من MURTAZA ENGINEERING & TECHNOLOGY LABS — عشرة أقسام حسابية حية ولوحة 14 مؤشراً، نماذج مبسّطة موسومة وعيّنة CSV اصطناعية موسومة. المطور مرتضى / Developer Mortada.",
+     "LAB 74 is the Distributed Systems & Cloud Engineering Lab from MURTAZA ENGINEERING & TECHNOLOGY LABS — ten live calculation modules, a 14-KPI dashboard, labelled simplified models and a labelled synthetic CSV sample. المطور مرتضى / Developer Mortada.");
+ return null;
+}
+function setSabBusy(busy){
+ sabBusy=busy;
+ var send=$("sabSend"),input=$("sabInput");
+ if(send)send.disabled=busy;
+ if(input)input.disabled=busy;
+ document.querySelectorAll("#sabQuick button").forEach(function(b){b.disabled=busy;});
+}
+function askSabouna(){
+ if(sabBusy)return; /* one question at a time: send disabled while pending */
+ var input=$("sabInput"),msg=input.value.trim().slice(0,500);
+ if(!msg)return;
+ input.value="";
+ sabAdd(msg,"user");
+ var local=localAnswer(msg);
+ if(local!==null){
+   sabAdd(local,"bot");
+   return; /* local Q&A stays local: never added to server-bound history */
+ }
+ setSabBusy(true);
+ var thinking=sabAdd(T("صابونة تفكّر…","Sabouna is thinking…"),"bot");
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
+ function unavailable(){
+   thinking.textContent=T("صابونة غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن مؤشرات المختبر وسأجيب محلياً من البيانات الحية.",
+     "Sabouna is currently unavailable for general questions — try asking about the lab KPIs and I will answer locally from live data.");
+ }
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:msg,
+     project:"LAB 74 Distributed Systems & Cloud Engineering Lab",
+     lang:lang,history:sabHistory.slice(-10)}),
+   signal:ctrl?ctrl.signal:undefined
+ }).then(function(r){
+   if(!r.ok)throw new Error("http"); /* never display raw server error verbatim */
+   return r.json();
+ }).then(function(data){
+   if(timer)clearTimeout(timer);
+   if(data&&data.reply){
+     thinking.textContent=data.reply;
+     sabHistory.push({role:"user",content:msg},{role:"assistant",content:data.reply});
+     sabHistory=sabHistory.slice(-10);
+   }else unavailable();
+   setSabBusy(false);
+ }).catch(function(err){
+   if(timer)clearTimeout(timer);
+   if(err&&err.message==="http")unavailable(); /* generic, never raw server error */
+   else thinking.textContent=T("تعذّر الوصول لصابونة للأسئلة العامة الآن (مهلة أو انقطاع) — أسئلة المختبر والمؤشرات تُجاب محلياً من البيانات الحية.",
+     "Could not reach Sabouna for general questions right now (timeout or connection lost) — lab and KPI questions are answered locally from live data.");
+   setSabBusy(false);
+ });
+}
+function renderSabounaChrome(){
+ var quick=$("sabQuick");
+ var qs=lang==="ar"?
+   ["ما المؤشرات الحية؟","اشرح النصاب","ما ميزانية الأخطاء؟","كيف أستخدم المختبر؟"]:
+   ["What are the live KPIs?","Explain quorum","What is the error budget?","How do I use this lab?"];
+ quick.innerHTML="";
+ qs.forEach(function(q){
+   var b=document.createElement("button");b.type="button";b.textContent=q;
+   b.addEventListener("click",function(){$("sabInput").value=q;askSabouna();});
+   quick.appendChild(b);
+ });
+ $("sabInput").placeholder=T("اسأل صابونة عن المختبر أو مؤشراته…",
+   "Ask Sabouna about the lab or its KPIs…");
+ $("sabInput").setAttribute("aria-label",T("اسأل صابونة AI","Ask Sabouna AI"));
+}
+function openSabouna(){
+ $("sabPanel").classList.add("open");
+ $("sabBtn").setAttribute("aria-expanded","true");
+ if(!$("sabMsgs").children.length)
+   sabAdd(T("هلا! أنا صابونة AI، مساعدة هذا المختبر. اسألني عن المؤشرات الحية أو أي قسم من الأقسام العشرة.",
+     "Hi! I am Sabouna AI, this lab's assistant. Ask me about the live KPIs or any of the ten modules."),"bot");
+ $("sabInput").focus();
+}
+function closeSabouna(){
+ $("sabPanel").classList.remove("open");
+ $("sabBtn").setAttribute("aria-expanded","false");
+ $("sabBtn").focus(); /* focus returns to launcher */
+}
+$("sabBtn").addEventListener("click",function(){
+ $("sabPanel").classList.contains("open")?closeSabouna():openSabouna();});
+$("sabClose").addEventListener("click",closeSabouna);
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSabouna();});
+$("sabSend").addEventListener("click",askSabouna);
+$("sabInput").addEventListener("keydown",function(e){
+ if(e.key==="Enter")askSabouna();});
+/* Eyes follow pointer/touch (throttled) */
+var eyeQueued=false,lastPointer=null;
+function moveEyes(x,y){
+ if(reduced)return; /* pupils do not follow under reduced motion */
+ var btn=$("sabBtn"),r=btn.getBoundingClientRect();
+ var cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var dx=x-cx,dy=y-cy,len=Math.sqrt(dx*dx+dy*dy)||1;
+ var px=Math.max(-3,Math.min(3,dx/len*3)),py=Math.max(-3,Math.min(3,dy/len*3));
+ document.querySelectorAll("#sabBtn .pupil").forEach(function(p){
+   p.style.transform="translate("+px+"px,"+py+"px)";});
+ var glow=$("mzGlow");
+ if(glow){glow.classList.add("shown");
+   glow.style.transform="translate("+(x-170)+"px,"+(y-170)+"px)";}
+}
+document.addEventListener("pointermove",function(e){
+ lastPointer=[e.clientX,e.clientY];
+ if(eyeQueued)return;eyeQueued=true;
+ requestAnimationFrame(function(){eyeQueued=false;
+   if(lastPointer)moveEyes(lastPointer[0],lastPointer[1]);});
+},{passive:true});
+document.addEventListener("touchmove",function(e){
+ if(e.touches&&e.touches[0]){
+   lastPointer=[e.touches[0].clientX,e.touches[0].clientY];
+   if(eyeQueued)return;eyeQueued=true;
+   requestAnimationFrame(function(){eyeQueued=false;
+     if(lastPointer)moveEyes(lastPointer[0],lastPointer[1]);});
+ }
+},{passive:true});
+</script>
+<script>
+"use strict";
+/* MORTADA ANIMATION SYSTEM v2 — living hero, single rAF, DPR<=1.5,
+   pause when tab hidden / hero off-screen, reduced-motion static frame.
+   Content is always visible; motion never gates content. */
+var _mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+var reduced=_mq?_mq.matches:false;
+if(_mq&&_mq.addEventListener)_mq.addEventListener("change",function(e){
+  reduced=e.matches;
+  var glow=$("mzGlow");if(glow&&reduced)glow.classList.remove("shown");
+  var hero=$("heroCanvas");
+  if(reduced&&hero)drawHero(hero.getContext("2d"),1200);
+  else startAnim();
+});
+var heroVisible=true,animRunning=false,heroSize={w:0,h:0},bgSize={w:0,h:0};
+var particles=[];
+function sizeCanvas(canvas,store){
+ var dpr=Math.min(1.5,window.devicePixelRatio||1);
+ var w=canvas.clientWidth||600,h=canvas.clientHeight||300;
+ store.w=w;store.h=h;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ var ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return ctx;
+}
+function initParticles(){
+ var n=Math.max(26,Math.min(64,Math.round(bgSize.w*bgSize.h/26000)));
+ particles=[];
+ for(var i=0;i<n;i++)particles.push({
+   x:Math.random()*bgSize.w,y:Math.random()*bgSize.h,
+   vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,
+   r:1+Math.random()*1.8,
+   c:["52,211,153","56,189,248","167,139,250"][i%3]});
+}
+function drawHero(ctx,t){
+ var w=heroSize.w,h=heroSize.h,cx=w/2,cy=h/2;
+ ctx.clearRect(0,0,w,h);
+ var nodes=9,i,pts=[];
+ var rx=w*0.42,ry=h*0.36; /* scene fills the canvas width on desktop and phone */
+ for(i=0;i<nodes;i++){
+   var ang=t*0.00016+i/nodes*Math.PI*2;
+   var rr=0.82+0.18*Math.sin(t*0.001+i*1.7);
+   pts.push([cx+Math.cos(ang)*rx*rr,cy+Math.sin(ang)*ry*rr]);
+ }
+ /* core */
+ var core=ctx.createRadialGradient(cx,cy,2,cx,cy,46);
+ core.addColorStop(0,"rgba(167,243,208,.95)");
+ core.addColorStop(.45,"rgba(56,189,248,.55)");
+ core.addColorStop(1,"rgba(56,189,248,0)");
+ ctx.fillStyle=core;ctx.beginPath();ctx.arc(cx,cy,46,0,7);ctx.fill();
+ /* links + travelling packets */
+ for(i=0;i<nodes;i++){
+   var p=pts[i],q=pts[(i+1)%nodes];
+   ctx.strokeStyle="rgba(56,189,248,.30)";ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p[0],p[1]);ctx.stroke();
+   ctx.strokeStyle="rgba(167,139,250,.22)";
+   ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+   var f=((t*0.00045)+(i/nodes))%1;
+   var px=cx+(p[0]-cx)*f,py=cy+(p[1]-cy)*f;
+   ctx.fillStyle="rgba(52,211,153,.95)";
+   ctx.beginPath();ctx.arc(px,py,3.2,0,7);ctx.fill();
+   var f2=((t*0.0003)+(i/nodes)*1.7)%1;
+   ctx.fillStyle="rgba(251,191,36,.9)";
+   ctx.beginPath();
+   ctx.arc(p[0]+(q[0]-p[0])*f2,p[1]+(q[1]-p[1])*f2,2.4,0,7);ctx.fill();
+ }
+ /* nodes */
+ for(i=0;i<nodes;i++){
+   var pulse=1+0.25*Math.sin(t*0.004+i*2.1);
+   var g=ctx.createRadialGradient(pts[i][0],pts[i][1],1,pts[i][0],pts[i][1],16*pulse);
+   g.addColorStop(0,"rgba(232,244,255,.95)");
+   g.addColorStop(.4,i%3===0?"rgba(52,211,153,.8)":(i%3===1?"rgba(56,189,248,.8)":"rgba(167,139,250,.8)"));
+   g.addColorStop(1,"rgba(56,189,248,0)");
+   ctx.fillStyle=g;ctx.beginPath();
+   ctx.arc(pts[i][0],pts[i][1],16*pulse,0,7);ctx.fill();
+   ctx.fillStyle="#e8f4ff";ctx.beginPath();
+   ctx.arc(pts[i][0],pts[i][1],3.4,0,7);ctx.fill();
+ }
+ ctx.fillStyle="#a7f3d0";ctx.font="bold 12px system-ui";ctx.textAlign="center";
+ ctx.fillText("LAB 74 · DISTRIBUTED · CLOUD",cx,h-10);ctx.textAlign="start";
+}
+function drawBg(ctx){
+ ctx.clearRect(0,0,bgSize.w,bgSize.h);
+ for(var i=0;i<particles.length;i++){
+   var p=particles[i];
+   p.x+=p.vx;p.y+=p.vy;
+   if(p.x<0||p.x>bgSize.w)p.vx*=-1;
+   if(p.y<0||p.y>bgSize.h)p.vy*=-1;
+   if(lastPointer){
+     var dx=p.x-lastPointer[0],dy=p.y-lastPointer[1],d2=dx*dx+dy*dy;
+     if(d2<12000&&d2>1){var d=Math.sqrt(d2);
+       p.x+=dx/d*0.7;p.y+=dy/d*0.7;}
+   }
+   ctx.fillStyle="rgba("+p.c+",.75)";
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+ }
+}
+function animFrame(t){
+ if(document.hidden||!heroVisible){animRunning=false;return;}
+ var hero=$("heroCanvas"),bg=$("mzCanvas");
+ if(hero)drawHero(hero.getContext("2d"),t||0);
+ if(bg&&!reduced)drawBg(bg.getContext("2d"));
+ requestAnimationFrame(animFrame);
+}
+function startAnim(){
+ if(animRunning||reduced)return;
+ animRunning=true;requestAnimationFrame(animFrame);
+}
+function setupAnimation(){
+ var hero=$("heroCanvas"),bg=$("mzCanvas");
+ if(hero)sizeCanvas(hero,heroSize);
+ if(bg){sizeCanvas(bg,bgSize);initParticles();}
+ if(reduced){
+   if(hero)drawHero(hero.getContext("2d"),1200);
+   return;
+ }
+ if(typeof IntersectionObserver!=="undefined"&&hero){
+   new IntersectionObserver(function(entries){
+     heroVisible=entries[0].isIntersecting;
+     if(heroVisible)startAnim();
+   },{threshold:0.02}).observe(hero);
+ }
+ document.addEventListener("visibilitychange",function(){
+   if(!document.hidden)startAnim();});
+ if(typeof IntersectionObserver!=="undefined"){
+   var _secIO=new IntersectionObserver(function(entries){
+     entries.forEach(function(en){
+       en.target.classList.toggle("offscreen",!en.isIntersecting);});
+   },{threshold:0.02});
+   document.querySelectorAll("section").forEach(function(sec){_secIO.observe(sec);});
+ }
+ startAnim();
+}
+var resizeQueued=false;
+window.addEventListener("resize",function(){
+ if(resizeQueued)return;resizeQueued=true;
+ requestAnimationFrame(function(){
+   resizeQueued=false;
+   var hero=$("heroCanvas"),bg=$("mzCanvas");
+   if(hero)sizeCanvas(hero,heroSize);
+   if(bg){sizeCanvas(bg,bgSize);initParticles();}
+   if(reduced&&hero)drawHero(hero.getContext("2d"),1200);
+   else startAnim();
+ });
+});
+var _scrollQueued=false;
+document.addEventListener("scroll",function(){
+ if(_scrollQueued)return;_scrollQueued=true;
+ requestAnimationFrame(function(){_scrollQueued=false;
+   var el=document.documentElement;
+   var max=el.scrollHeight-el.clientHeight;
+   $("mzScroll").style.width=(max>0?(el.scrollTop/max*100):0)+"%";});
+},{passive:true});
+/* Init */
+applyStaticLang();
+renderModules(null);
+renderModel();
+renderSabounaChrome();
+update();
+setupAnimation();
+logEvent("فُتح LAB 74 — المؤشرات محسوبة من القيم الافتراضية وCSV اصطناعي موسوم.",
+  "LAB 74 opened — KPIs computed from defaults and labelled synthetic CSV.");
+</script>
+</body>
+</html>

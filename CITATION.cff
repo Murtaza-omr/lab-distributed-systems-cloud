@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 74 — Distributed Systems & Cloud Engineering Lab"
+authors:
+  - given-names: "Mortada"
+    family-names: "Frank Walter"
+    alias: "المطور مرتضى / Developer Mortada (MURTAZA)"
+version: "1.0.0"
+date-released: "2026-12-31"
+url: "https://murtaza-omr.github.io/lab-distributed-systems-cloud/"
+repository-code: "https://github.com/Murtaza-omr/lab-distributed-systems-cloud"
+license: MIT
+abstract: "Interactive bilingual educational distributed systems and cloud engineering lab: latency and throughput, availability/SLO/error budget, replication quorum, consistent hashing, educational Raft consensus, Erlang-C queueing and load balancing, caching/CDN, SHA-256 Merkle tree, autoscaling cost from user-entered prices, strict request-log CSV analysis. Simplified models labelled, synthetic sample labelled."
